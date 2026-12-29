@@ -130,7 +130,7 @@ function fundo(g,W,H,c,cam,t,img){
  const n=c.cenario,ch=H*.74,par=n.fundo==='parede';
  if(img){const k=Math.max(W/img.width,H/img.height);g.drawImage(img,(W-img.width*k)/2,(H-img.height*k)/2,img.width*k,img.height*k);return}
  const ce=CEUS[n.ceu]||CEUS.dia,gr=g.createLinearGradient(0,0,0,ch);gr.addColorStop(0,ce[0]);gr.addColorStop(1,ce[1]);g.fillStyle=gr;g.fillRect(0,0,W,H);
- const esc=['noite','espaco','aurora'].includes(n.ceu),semceu=['submarino','caverna','nave','castelo','plateia'].includes(n.fundo);
+ const esc=['noite','espaco','aurora'].includes(n.ceu),semceu=['submarino','caverna','nave','castelo','plateia'].includes(n.fundo)||FDENTRO.has(n.fundo);
  if(!par&&!semceu){
   if(esc){g.fillStyle='#fff';for(let i=0;i<70;i++){g.globalAlpha=.35+.6*Math.abs(S(t*(.6+azar(i))+i));g.beginPath();g.arc(azar(i)*W,azar(i+99)*ch*.9,1+azar(i+7)*1.6,0,PI2);g.fill()}g.globalAlpha=1}
   if(!['nublado','vermelho','aurora'].includes(n.ceu)){g.fillStyle=esc?'#fff3c4':n.ceu==='dia'?'#ffd94a':'#ffb03a';const sy=n.ceu==='tarde'||n.ceu==='amanhecer'?ch*.72:H*.15;g.globalAlpha=.22;g.beginPath();g.arc(W*.82,sy,64,0,PI2);g.fill();g.globalAlpha=1;g.beginPath();g.arc(W*.82,sy,42,0,PI2);g.fill()}
