@@ -125,7 +125,7 @@ Um por um, todos levantaram a mão. | M acenar ~levantaram; !aberto
 Até o meu cachorro. | Cachorro sentar; !medio Cachorro
 Só a minha avó ficou de braço cruzado. | Vó bracoscruzados ~braço; !medio Vó
 Ela olhou para mim e piscou. | Vó joia ~piscou; !close Vó
-Eu tinha até meia-noite. | H assustar ~meia-noite; #relogio ~meia; !close H`],
+Eu tinha até meia-noite. | H assustar ~meia-noite; #subida ~meia; !close H`],
 [3,`Naquela noite, a luz da cidade acabou. | @cidade noite; *trevas ~acabou; M assustar ~acabou; #erro ~acabou; !aberto
 Só a minha janela continuou acesa. | @quarto noite; H assustar; +abajur
 Eles vieram na minha direção. | @cidade noite; M zumbi ~vieram; !aberto

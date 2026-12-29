@@ -14,7 +14,7 @@ function lePremissa(txt){let s=' '+txt.replace(/[“”"]/g,'').replace(/\s+/g,'
  // primeira oração é a regra; o resto são acontecimentos pedidos
  const pt=r.split(/[.!?;\n]+\s*|,?\s+(?=(?:mas|por[eé]m|s[oó] que|at[eé] que|e um dia|um dia|ent[aã]o|e ent[aã]o|a[ií]|certo dia|no entanto)\b)/i).map(x=>x.trim().replace(/^[,\s]+|[,\s]+$/g,'')).filter(Boolean);let R=pt.shift()||'';
  while(pt.length&&/^(cada|el[ae]s?|ess[ae]s?|est[ae]s?)\b/i.test(pt[0])&&/^(todo|cada|as pess|toda)/i.test(R))R+=', e '+pt.shift();
- R=R.replace(/,?\s*(e )?(quero|gostaria|fa[cç]a|com final|final (feliz|triste)|em (estilo|blocos|3d)|de \d+ minutos?).*$/i,'').trim();
+ R=R.replace(/,?\s*(e )?(quero|gostaria|fa[cç]a|com final|final (feliz|triste)|(em |no |com )?(estilo (roblox|blocos?|palito|minecraft|cartum|massinha|fofinho|quadrinhos?|gibi|anime|pixar|3d)|visual de roblox)|em (estilo|blocos|3d)|de \d+ minutos?).*$/i,'').trim();
  const o={onde,R:R[0]?R[0].toLowerCase()+R.slice(1):'',mais:pt};
  const iv=R.match(/^(?:(?:feit[ao]|tudo [eé] feito) de ([a-zà-ÿ ]+?))?[, ]*(?:que )?(?:[eé] |foi )?(?:invadid[ao]|atacad[ao]) por\s+(?:um |uma |uns |umas )?([a-zà-ÿ ]+)$/i);if(iv)o.iv={de:iv[1]?.trim(),um:/ por\s+uma? /i.test(R),v:iv[2].trim().toLowerCase()};else{const fd=R.match(/^(?:feit[ao]|tudo [eé] feito) de ([a-zà-ÿ ]+)$/i);if(fd)o.R=R='tudo é feito de '+fd[1].trim()}
  const g=R.match(/^(?:.*?\b)?(todo mundo|todos(?: os \S+)?|todas as pessoas|cada (?:pessoa|morador|um|crian[cç]a)|as pessoas|toda (?:pessoa|crian[cç]a)|as crian[cç]as|os moradores|a gente|voc[eê])\b.*?\b(ganha(?:m|va)?|recebe[m]?|nasce[m]?(?: com)?|t[eê]m|usa[m]?|carrega[m]?|encontra[m]?|acha[m]?|compra[m]?|possu[ie][m]?|veste[m]?)\s+(?:(um|uma|uns|umas|seu|sua|o seu|a sua|dois|duas)\s+)?(.+)$/i);
@@ -73,7 +73,7 @@ Ela diz isso olhando para o céu. | Ana procurar ~céu; +passaro; #triste ~céu;
 Em casa, eu olhei ${w.a} ${w.minha} de novo. | @quarto noite; H procurar ~olhei; !medio H
 Não era mais branc${w.o}. | ${c.p('H',3)}; H assustar ~branc; *aura H ~mais; #misterio ~branc; !close H
 Os cem poderes não apagaram. Eles mudaram de dono. | *energia H ~mudaram; H levitar ~dono; #tadum ~dono; !aberto`})}`},
-preco:{t:w=>`O que ${w.a} ${w.x} cobra`,r:/preco|custa|cobra|esquec|memoria|consequenc|troca|perde/,f:(w,c)=>`${w.A} ${w.minha} para o tempo por dez segundos. | @praça; ${c.eu(1)}; H pare ~tempo; M parado ~tempo; #relogio ~tempo; !aberto
+preco:{t:w=>`O que ${w.a} ${w.x} cobra`,r:/preco|custa|cobra|esquec|memoria|consequenc|troca|perde/,f:(w,c)=>`${w.A} ${w.minha} para o tempo por dez segundos. | @praça; ${c.eu(1)}; H pare ~tempo; M parado ~tempo; #subida ~tempo; !aberto
 Eu usei para tudo. Prova, gol, último pastel. | @comercio; H mostrarobj pastel ~pastel; H rir; !medio H
 Só que toda vez, sumia uma coisa pequena. | H pensar ~sumia; *interrogacao H ~coisa; !close H
 Primeiro, o nome do meu cachorro. | Rex sentar; H ombros ~nome; !grupo
@@ -86,10 +86,10 @@ Uma noite, eu olhei atrás ${w.da} ${w.x}. | @quarto noite; H procurar ~atrás; 
 Estava escrito, bem pequeno: obrigado pela lembrança. | H ler ~escrito; H assustar ~lembrança; #tadum ~lembrança; !close H
 ${w.Ela} não ${w.v('dava','davam')} poder. ${w.Ela} ${w.v('comprava','compravam')}. | *trevas ~comprava; H assustar ~comprava; !detalhe H
 Eu corri para contar para todo mundo. | @praça; H correr ~corri; H chamar ~contar; !aberto
-Foi quando a torre do relógio começou a cair. | +torre; *tremor ~torre; M assustar ~cair; #grave ~cair; !aberto
+Foi quando a torre antiga começou a cair. | +torre; *tremor ~torre; M assustar ~cair; #grave ~cair; !aberto
 E a minha avó estava bem embaixo. | Vó parado; *rachadura ~embaixo; H assustar ~avó; !aberto
 Dez segundos resolviam. Eu sabia o que ia custar. | H pensar ~sabia; #coracao ~custar; !close H
-Eu ${w.por} ${w.a} ${w.x}. | H concordar; *flash ~${w.por}; *aura H; #relogio; !medio H
+Eu ${w.por} ${w.a} ${w.x}. | H concordar; *flash ~${w.por}; *aura H; #subida; !medio H
 Três segundos. Sumiu o rosto da minha professora. | H correr ~três; *glitch ~sumiu; !aberto
 Seis. Sumiu o caminho de casa. | H cambalear ~seis; *glitch ~caminho; !medio H
 Dez. Sumiu a voz dela. | H empurrar Vó ~dez; *glitch ~voz; #coracao ~voz; !aberto
@@ -230,7 +230,7 @@ Ontem, a minha irmã ${r.v.pt}${r.c}. Sozinha, no quarto. | @quarto noite; Irmã
 Ela ${r.k.pt}. | ${r.k.fx('Irmã')}; H assustar; #triste; !aberto
 É a regra, a cidade falou. E foi jantar. | @praça noite; M ombros ~regra; M sair ~jantar; !aberto
 ###
-Eu passei a noite fazendo conta. | @quarto noite; H escrever ~conta; +lousa; #relogio; !medio H
+Eu passei a noite fazendo conta. | @quarto noite; H escrever ~conta; +lousa; #subida; !medio H
 O padeiro. O carteiro. A minha irmã. | H apontar; *flash; H pensar; !close H
 Todo mundo que a regra pegou estava sozinho. | *ideia H ~sozinho; H assustar ~sozinho; #ding ~sozinho; !close H
 E os gêmeos, não. | Davi acenar; Dani acenar; #ding ~gêmeos; !grupo
@@ -268,7 +268,7 @@ Ele me mostrou uma foto. Uma menina de sete anos. | V mostrarobj ~foto; Menina a
 Eu conhecia aquele sorriso. | H assustar ~sorriso; #tadum ~sorriso; !close H
 Tem um igual na minha casa. Com setenta anos a mais. | Vó rir ~igual; *luzdivina Vó ~setenta; !medio Vó
 Eu busquei a minha avó pela mão. | @cidade noite; Vó andar; H andar ~busquei; !aberto
-${c.fim({feliz:`Eles ficaram um minuto inteiro sem falar. | @sala noite; V parado; Vó parado; #relogio; !grupo
+${c.fim({feliz:`Eles ficaram um minuto inteiro sem falar. | @sala noite; V parado; Vó parado; #subida; !grupo
 Aí ela provou o café, e reclamou do açúcar. | Vó comer ~provou; Vó negar ~reclamou; V rir ~açúcar; !grupo
 Naquela noite, a cidade voltou ao normal. | @praça noite; M comemorar ~normal; *magico ~voltou; !aberto
 Eu tenho um pouco de saudade. Só um pouco. | H ombros ~saudade; H rir ~pouco; !close H`,triste:`A luz da casa nove estava apagada. | +casa; *trevas ~apagada; H assustar ~apagada; #triste ~apagada; !medio H

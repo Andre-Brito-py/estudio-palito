@@ -1,0 +1,6 @@
+// comandos do chat para cenário e câmera, e dano que continua na cena seguinte
+const{chromium}=require('/opt/npm-tools/node_modules/playwright');const path=require('path');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const pg=await b.newPage({viewport:{width:1300,height:800}});const er=[];pg.on('pageerror',e=>er.push(e.stack.slice(0,500)));
+await pg.goto('file://'+path.resolve(__dirname,'../../index.html'));await pg.waitForTimeout(1500);
+console.log(await pg.evaluate(()=>{criaEnredo(lePedido('Um menino foge de um dragão na praça'));mudou();const o=[];for(const t of['cenário maior','câmera girando em volta na cena 2','na cena 1, quebra o banco','queima a árvore na cena 1','câmera distante na cena 3','cenário normal']){const a=JSON.stringify(P.cenas);let r;try{r=edita(t,sa(t).replace(/\s+/g," "))}catch(e){r='ERRO '+e.message}o.push(t+' → '+JSON.stringify(r)+' mudou:'+(a!==JSON.stringify(P.cenas)))}const cs=P.cenas.map((c,i)=>i+':'+c.cenario.pecas.filter(p=>p.est).map(p=>p.tipo+'='+JSON.stringify(p.est)).join('/')).filter(x=>!x.endsWith(':'));return o.join('\n')+'\ndanos '+cs.slice(0,8).join(' ')}));
+console.log('ERROS',er);await b.close()})()

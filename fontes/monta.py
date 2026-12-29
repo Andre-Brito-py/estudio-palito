@@ -9,7 +9,7 @@ html='''<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name
 <section id="linha" aria-label="Linha do tempo"><div id="cenas"></div><div id="rolo"><div id="pista"></div></div></section>
 <dialog id="dlg"></dialog><div id="av" role="status"></div>
 <script>%s</script></body></html>'''
-js='\n'.join(open(f+'.js').read() for f in['motor','extra','som','sons','cinema','personagem','mais','mais2','mundo','caras','acao','bichos','monstros','feras','esperto','estilos','tresd','fx3','roteiro','mp4','partes','narra','imagem','premissa','premissa2','fiscal','enredo','ia','memoria','ui','chat','coreo'])
+js='\n'.join(open(f+'.js').read() for f in['motor','extra','som','sons','cinema','personagem','mais','mais2','mundo','caras','acao','fisica','bichos','monstros','feras','esperto','estilos','tresd','fx3','visual3','roteiro','mp4','partes','narra','imagem','premissa','premissa2','fiscal','enredo','enredo2','ia','memoria','ui','chat','coreo','fisica2'])
 assert '</script' not in js
 pg=html%(open('estilo.css').read(),js)
 import os,json,hashlib

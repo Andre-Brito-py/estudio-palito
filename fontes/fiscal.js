@@ -9,7 +9,7 @@ O prefeito falou que isso era problema de outra cidade. | Prefeito negar ~proble
 {H} foi a única pessoa que ficou olhando. | H procurar ~olhando; ${c.kp}; !medio H
 ${c.D.pl}
 ${c.O.pl}
-${c.ali}Tinha um padrão. Acontecia sempre na mesma hora. | #relogio ~hora; H pensar ~padrão; *ideia H ~padrão; !close H
+${c.ali}Tinha um padrão. Acontecia sempre no mesmo lugar. | #misterio ~lugar; H pensar ~padrão; *ideia H ~padrão; !close H
 ${c.O.fa}
 ###
 Então {H} fez o que ninguém tinha feito. Perguntou. | H chamar ~perguntou; ${c.kp}; !medio H
@@ -26,15 +26,15 @@ Cumpriram no mesmo dia, com três anos de atraso. | ${c.lc}; M comemorar ~cumpri
 Agora ${c.k} ${c.pas}, mas só quando alguém esquece. | ${c.kp}; H rir ~esquece; #ding ~esquece; !aberto`,triste:`Atrás dela, tinha um bilhete de despedida. | +porta; H ler ~bilhete; #triste ~despedida; !medio H
 ${c.K} só tinha${c.pl?'m':''} vindo dizer tchau. | ${c.kp}; H chorar ~tchau; #triste ~tchau; !close H
 No dia seguinte, tudo voltou ao normal. | ${c.lc}; M comemorar ~normal; !aberto
-{H} ainda olha, na mesma hora, todo dia. | H procurar ~olha; #relogio ~hora; #triste; !close H`,virada:`Atrás dela, estava {H}. Um pouco mais velh{o}. | *glitch ~estava; H assustar ~atrás; #tadum ~velh; !close H
+{H} ainda olha para o mesmo lugar, todo dia. | H procurar ~olha; #triste; !close H`,virada:`Atrás dela, estava {H}. Um pouco mais velh{o}. | *glitch ~estava; H assustar ~atrás; #tadum ~velh; !close H
 Fui eu que comecei tudo isso, falou. Amanhã. | *flash ~amanhã; H assustar ~amanhã; !medio H
-Faltavam dez minutos para a meia-noite. | #relogio; H assustar ~meia; #sino ~meia; !close H`})}
+Faltavam dez minutos para a meia-noite. | #misterio; H assustar ~meia; #sino ~meia; !close H`})}
 ${c.O.ec}`,
 pessoa:c=>`${c.E}. | ${c.lc}; H parado; ${c.kp}; #misterio; !medio H
 ${c.ap}
 Quando perguntavam por quê, a resposta era sempre igual: ainda não. | H negar ~não; !close H
 ${c.D.pl}
-No primeiro mês, nada aconteceu. No segundo, menos ainda. | ${c.lc}; H sentar ~nada; ${c.kp}; #relogio; !medio H
+No primeiro mês, nada aconteceu. No segundo, menos ainda. | ${c.lc}; H sentar ~nada; ${c.kp}; #misterio; !medio H
 ${c.O.pl}
 ${c.ali}{H} conversava com ${c.k} toda noite. | ${c.lc} noite; H chamar ~conversava; ${c.kp}; !medio H
 ${c.K} nunca respondia${c.pl?'m':''}. É o normal. | ${c.kp}; H ombros ~normal; #grilosilencio ~nunca; !medio H

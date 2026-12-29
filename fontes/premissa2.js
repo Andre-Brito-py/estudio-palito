@@ -53,7 +53,7 @@ Mas eu reparei numa coisa. | H pensar; *ideia H ~reparei; !close H
 De noite, eu subi na torre para ver melhor. | @cidade noite; +torre; H escalar ~subi; !medio H
 Lá longe, o céu estava preto. E vinha andando. | *trevas ~preto; *raio ~preto; H assustar ~preto; #trovao ~preto; !medio H
 Não era uma invasão. Era uma fuga. | H assustar ~fuga; #tadum ~fuga; !close H
-A tempestade chegava em dez minutos. | *ventania ~tempestade; #relogio ~dez; #vento; M assustar; !aberto
+A tempestade chegava em dez minutos. | *ventania ~tempestade; #subida ~dez; #vento; M assustar; !aberto
 Eu corri e abri a porta da minha casa. | H correr ~corri; +porta; #porta ~abri; !medio H
 {OMAIOR} parou na minha frente. | V andar ~parou; H assustar ~frente; #coracao; !aberto
 Entra, eu falei. Limpa o pé. | H chamar ~entra; V assustar ~limpa; !aberto

@@ -14,11 +14,11 @@ function cenaAcao(tipo,A,B,o={}){const ev=[],pecas=[],base=clona(o.cenario||PRES
   a.vai('arrancada',10,.45,{emocao:tipo==='percurso'?'determinado':'medo'});
   for(let i=0;i<N;i++){const alta=i%3===1,k=alta?['barreira',100]:OB[i],ac=alta?BX[i%BX.length]:SB[i%SB.length],d=passo1*.52,c=passo1-d-(i?0:10);a.vai(i%2&&tipo!=='percurso'?'ziguezague':'correr',Math.max(6,c),Math.max(.32,c/40));const t0=a.t,dur=ACOES[ac][1]*.92;marcos.push({x:a.x+d/2,t:t0+dur*.5,p:poe(k[0],a.x+d/2,k[1]),alta,ac});a.vai(ac,d,dur);if(tipo!=='perseguicao'&&/mortal|parafuso/.test(ac))fx('impacto',t0+.1)}
   pos[A]=tipo==='perseguicao'?28:16;fx('riscos',.1);fx('riscos',marcos[1].t+.5);
-  if(tipo==='perseguicao'){pos[B]=4-hB;const b=fio(B,4-hB,.45);b.faz('provocar',.7,{emocao:'furioso'});let ant=b.x;marcos.forEach((m,i)=>{const ult=i===N-1,te=m.t+.62,d1=m.x-13-hB-b.x;b.vai('correr',d1,Math.max(.3,te-b.t),{emocao:'furioso'});if(ult){b.faz('escorregar',.8,{emocao:'chocado'});fx('poeira',b.t-.5,{alvo:B,tam:1.6});fx('estrelas',b.t-.1,{alvo:B});b.faz('ofegante',1.7,{emocao:'tonto'})}else if(!m.alta&&i%2===0){b.vai('investida',24,.62,{emocao:'furioso'});m.p.ate=b.t-.36;fx('estilhacos',b.t-.36,{x:m.x,cor:PECAS[m.p.tipo][0],tam:1.2});fx('tremor',b.t-.36,{x:50,tam:.6});som('grave',b.t-.36,.7)}else b.vai(m.alta?'rolar':'saltarobstaculo',26,.85,{emocao:'furioso'});ant=b.x});
-   a.vai('mortalfrente',14,1);const tf=a.t;a.faz('pousoheroi',1.1);a.faz('cintura',1.5,{emocao:'convencido',olhar:'esq'});cam('medio',tf+.9,A)}
+  if(tipo==='perseguicao'){pos[B]=4-hB;const b=fio(B,4-hB,.45);b.faz('provocar',.7,{emocao:'furioso'});let ant=b.x;marcos.forEach((m,i)=>{const ult=i===N-1,te=m.t+.62,d1=m.x-13-hB-b.x;b.vai('correr',d1,Math.max(.3,te-b.t),{emocao:'furioso'});if(ult){b.faz('escorregar',.8,{emocao:'chocado'});fx('poeira',b.t-.5,{alvo:B,tam:1.6});fx('estrelas',b.t-.1,{alvo:B});b.faz('ofegante',1.7,{emocao:'tonto'})}else if(!m.alta&&i%2===0){b.vai('investida',24,.62,{emocao:'furioso'});m.p.qb=b.t-.36;fx('tremor',b.t-.36,{x:50,tam:.6});som('grave',b.t-.36,.7)}else b.vai(m.alta?'rolar':'saltarobstaculo',26,.85,{emocao:'furioso'});ant=b.x});
+   a.vai('mortalfrente',14,1);const tf=a.t;a.faz('pousoheroi',1.1);a.faz('cintura',1.5,{emocao:'convencido',olhar:'esq'});cam('medio',tf+.9,A,{mov:'orbita'})}
   if(tipo==='percurso'){a.vai('duplomortal',14,1.45);const tf=a.t;a.faz('pousoheroi',1.1);a.faz('vitoria',1.8);fx('confete',tf+1.2,{alvo:A});cam('medio',tf+.7,A)}
-  if(tipo==='fuga'){marcos.forEach((m,i)=>{fx('explosao',m.t+.5,{x:m.x-16,tam:1+i*.15});fx('estilhacos',m.t+.55,{x:m.x-6,cor:PECAS[m.p.tipo][0]});m.p.ate=m.t+.6});if(N>2)fx('meteoros',marcos[1].t+.3,{x:marcos[1].x});a.vai('correr',5,.3,{emocao:'apavorado'});[0,.3,.55,.85].forEach((d,k)=>fx('explosao',a.t-.15+d,{x:a.x-12+[0,-14,6,-4][k],tam:[1.5,1,1.1,1.3][k]}));fx('tremor',a.t,{x:50,dur:1.4});a.vai('fugirexplosao',20,1.6);const tf=a.t;a.faz('pousoheroi',1.2);a.faz('ofegante',1.8,{emocao:'aliviado'});fx('fumaca',tf+.2,{x:a.x-26,tam:1.6});cam('medio',tf+.8,A)}
-  cam('aberto',.05);cam('medio',marcos[0].t-.45,A);cam('aberto',marcos[0].t+.62);if(N>3){cam('grupo',marcos[2].t-.5,A);cam('aberto',marcos[2].t+.7)}
+  if(tipo==='fuga'){marcos.forEach((m,i)=>{fx('explosao',m.t+.5,{x:m.x-16,tam:1+i*.15});m.p.qb=m.t+.58});if(N>2)fx('meteoros',marcos[1].t+.3,{x:marcos[1].x});a.vai('correr',5,.3,{emocao:'apavorado'});[0,.3,.55,.85].forEach((d,k)=>fx('explosao',a.t-.15+d,{x:a.x-12+[0,-14,6,-4][k],tam:[1.5,1,1.1,1.3][k]}));fx('tremor',a.t,{x:50,dur:1.4});a.vai('fugirexplosao',20,1.6);const tf=a.t;a.faz('pousoheroi',1.2);a.faz('ofegante',1.8,{emocao:'aliviado'});fx('fumaca',tf+.2,{x:a.x-26,tam:1.6});cam('medio',tf+.8,A,{mov:'debaixo'})}
+  cam('distante',.05,A,{mov:'aproxima'});cam('medio',marcos[0].t-.45,A,{mov:'mao'});cam(N>3?'distante':'aberto',marcos[0].t+.62,A);if(N>3){cam('grupo',marcos[2].t-.5,A,{mov:'inclina'});cam('aberto',marcos[2].t+.7)}
   cen.pecas.push(...pecas);return{id:uid(),acaoM:tipo,cenario:cen,origem:o.origem||{},transicao:'corte',camera:'seguir',largura:250,foco:A,filtro:o.filtro||'nenhum',ambiente:'auto',pos,eventos:fechaCam(ev)}}
  // lutas: os dois ficam no meio, sem móveis na frente
  cen.pecas=cen.pecas.filter(p=>FUNDOP.has(p.tipo)||p.x<17||p.x>83||(p.y||0)>50);const longe=tipo==='poderes',gp=n=>P.personagens.find(p=>p.nome===n),hz=P?.formato==='16:9',G=Math.max(18,(meiaLarg(gp(A),hz)+meiaLarg(gp(B),hz))*1.02),xa=longe?22:lim(50-G/2,8,41),xb=longe?78:lim(xa+G,59,92);pos[A]=xa;pos[B]=xb;let t=.15;const e=(q,a,dt,dur,m={})=>ev.push({id:uid(),quem:q,acao:a,t:t+dt,dur:dur||ACOES[a][1],...m});
@@ -31,9 +31,9 @@ function cenaAcao(tipo,A,B,o={}){const ev=[],pecas=[],base=clona(o.cenario||PRES
    (X,Y)=>{e(X,'cortegiratorio',0,1.05,{alvo:Y});e(Y,'matrix',0,1.45,{alvo:X});fx('impacto',t+.3);return 1.5},
    (X,Y)=>{e(X,'gancho',0,.85,{alvo:Y});e(Y,'esquivar',.1,.7,{alvo:X});e(Y,'chutar',.85,.7,{alvo:X});e(X,'levargolpe',1.2,.7);fx('pow',t+1.2,{alvo:X,tam:.6});return 1.9},
    (X,Y)=>{e(X,'socochao',0,1.35);e(Y,'pular',.35,.95,{emocao:'chocado'});fx('ondasolo',t+.74,{alvo:X});return 1.45}];
-  const l=mistL(L).slice(0,o.curta?2:4);l.forEach((f,i)=>{const v=i%2;cam(['medio','aberto','grupo','aberto'][i%4],t,v?A:B);t+=f(v?B:A,v?A:B)});
-  cam('close',t,A);e(A,'carregar',0,.95,{emocao:'esforço'});e(B,'guarda',0,.9,{emocao:'medo'});t+=1;cam('aberto',t);e(A,'chutemortal',0,1.15,{alvo:B});fx('flash',t+.4,{alvo:B});fx('estilhacos',t+.42,{alvo:B});ev.push({id:uid(),quem:B,acao:'arremessado',t:t+.44,dur:1.15,para:90});t+=1.5;e(A,'cintura',0,1.6,{emocao:'convencido'});fx('estrelas',t+.1,{alvo:B});cam('medio',t+.1,A)}
- else{e(A,'carregar',0,1.7,{cor:'#5cc8ff'});e(B,'carregar',.2,1.7,{cor:'#ff5a3a',emocao:'furioso'});cam('close',.5,A);cam('close',1.15,B);t+=1.9;cam('aberto',t);
+  const l=mistL(L).slice(0,o.curta?2:4);l.forEach((f,i)=>{const v=i%2;cam(['medio','distante','grupo','aberto'][i%4],t,v?A:B,{mov:['orbita','aproxima','inclina','chicote'][i%4]});t+=f(v?B:A,v?A:B)});
+  cam('close',t,A);e(A,'carregar',0,.95,{emocao:'esforço'});e(B,'guarda',0,.9,{emocao:'medo'});t+=1;cam('grupo',t,B,{mov:'orbita'});e(A,'chutemortal',0,1.15,{alvo:B});fx('flash',t+.4,{alvo:B});fx('estilhacos',t+.42,{alvo:B});ev.push({id:uid(),quem:B,acao:'arremessado',t:t+.44,dur:1.15,para:90});t+=1.5;e(A,'cintura',0,1.6,{emocao:'convencido'});fx('estrelas',t+.1,{alvo:B});cam('medio',t+.1,A)}
+ else{e(A,'carregar',0,1.7,{cor:'#5cc8ff'});e(B,'carregar',.2,1.7,{cor:'#ff5a3a',emocao:'furioso'});cam('close',.5,A);cam('close',1.15,B);t+=1.9;cam('distante',t,null,{mov:'aproxima'});
   e(B,'rajada',0,1.6,{alvo:A,cor:'#ff5a3a'});e(A,'matrix',.35,1.5,{alvo:B});fx('riscos',t+.6);t+=1.9;e(A,'mortalfrente',0,1.05,{para:xa+10});fx('meteoros',t+.1,{alvo:A,tam:1.1});t+=1.15;
   cam('medio',t,A);e(A,'magia',0,1.5,{alvo:B,cor:'#5cc8ff',emocao:'determinado'});t+=.7;cam('aberto',t);e(B,'bloquear',0,.8,{emocao:'esforço'});fx('escudo',t,{alvo:B,dur:1});fx('vidro',t+.75,{alvo:B});t+=1;
   e(A,'rajada',0,1.9,{alvo:B,cor:'#7fe0ff',emocao:'furioso'});fx('eletrico',t,{alvo:A});fx('flash',t+.95,{alvo:B});fx('explosao',t+1,{alvo:B,tam:1.5});fx('tremor',t+1,{x:50,dur:1.2});ev.push({id:uid(),quem:B,acao:'arremessado',t:t+1,dur:1.2,para:94});t+=2.2;e(A,'vitoria',0,1.8);fx('fumaca',t,{x:88,tam:1.4});cam('medio',t+.1,A)}
@@ -61,15 +61,16 @@ Mas isso começou um pouco antes. | *glitch ~antes; H chamar ~começou; !medio H
 ${c.D.pl}
 ${c.O.pl}
 ${c.ali}Naquele dia, {v} chegou sem avisar. | ${c.lc}; V entrar ~chegou; :V maligno; #grave ~chegou; *tremor ~chegou; !aberto
-Todo mundo correu. | M correr ~correu; *poeira ~correu; !aberto
-Menos {H}. | H cintura; :H determinado; !close H
+Todo mundo correu. | M correr ~correu; *poeira ~correu; !distante afasta
+Menos {H}. | H cintura; :H determinado; !close H debaixo
 ${c.O.fa}
 ###
 {Vc} atacou primeiro. | V investida H ~atacou; H esquivar ~primeiro; *riscos ~atacou; !aberto
 Um salto por cima do muro. | +muro; H saltarobstaculo ~salto; #whoosh ~salto
 Outro, por baixo da barreira. | +barreira; H deslizar ~baixo
 A resposta foi um mortal com chute. | H chutemortal V ~mortal; V levargolpe ~chute; *tremor ~chute; !aberto
-{Vc} nem piscou. | V provocar ~piscou; :V convencido; !close V
+{Vc} nem piscou. | V provocar ~piscou; :V convencido; !close V aproxima
+E arremessou um barril, como quem joga uma bolinha. | +barril; V lancarpeca barril H ~arremessou; H esquivar ~joga; !aberto
 Um golpe só, e {H} foi parar longe. | V pisotear ~golpe; H arremessado ~parar; *choque H ~golpe; !aberto
 Doeu. | H parado; :H dor; #grilosilencio; !close H
 Mas quem cai num pulo, levanta num pulo. | H pulolevantar ~levanta; :H determinado; #whoosh ~levanta; !medio H
