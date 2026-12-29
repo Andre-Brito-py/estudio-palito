@@ -32,6 +32,8 @@ Direções:
 Nome ação ~palavra → faz a ação quando o narrador diz a palavra, que precisa estar na frase. H é o herói, M é a multidão. Alvo no fim: "H abracar Ana ~abraço"
 =Nome campo valor → muda a aparência daí em diante. Campos: mao, chapeu, costas, rosto, detalhe, cor. "detalhe" aceita ${OP.detalhe.join(', ')}. "rosto" aceita ${OP.rosto.join(', ')}. "mao" aceita ${OP.mao.join(', ')}
 +objeto → objeto grande na cena. Sempre que a frase citar um objeto, mostre: ${Object.keys(PECAS).join(', ')}
+:Nome expressão ~palavra → muda a cara: ${EMOCOES.join(', ')}. Use em quase toda frase com rosto.
+Em cena de ação, use as ações de parkour e luta (saltarobstaculo com +muro ou +barril, deslizar com +barreira, mortalfrente, combo, matrix, chutemortal, arremessado, pousoheroi).
 *efeito Nome ~palavra: ${Object.keys(EFEITOS).join(', ')}
 #som ~palavra: ${Object.keys(SONS).join(', ')}
 ^Nome texto → texto sobre a cabeça; ^- apaga
