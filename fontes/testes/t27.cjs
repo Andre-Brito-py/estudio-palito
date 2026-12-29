@@ -1,0 +1,4 @@
+const{chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});const pg=await b.newPage();const er=[];pg.on('pageerror',e=>er.push(e.stack.slice(0,500)));
+await pg.goto('file:///home/claude/estudio-palito.html');await pg.waitForTimeout(1200);
+console.log(await pg.evaluate(()=>{const o=[];const av=new Set;for(const p of['Um pinguim quer ser cantor','Nesta cidade, ninguém pode correr','Uma menina procura o sol roubado por um dragão'])for(let i=0;i<3;i++){const S=lePedido(p);S.min=[5,10,3][i];AVN=[];criaEnredo(S);AVN.forEach(a=>av.add(a));if(i==0)o.push(P.cenas.map(c=>c.eventos[0].texto).join(' / '),P.personagens.map(p=>p.nome+':'+(p.bicho||p.especie)).join(', '))}return o.join('\n\n')+'\nAV '+[...av].join(' ## ')}));console.log('ERROS',er);await b.close()})()
