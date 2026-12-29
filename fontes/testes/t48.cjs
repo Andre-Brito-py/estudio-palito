@@ -1,0 +1,6 @@
+// tempo de preparo do áudio (Preparando…)
+const{chromium}=require('/opt/npm-tools/node_modules/playwright');const path=require('path');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const pg=await b.newPage({viewport:{width:1300,height:800}});const er=[];pg.on('pageerror',e=>er.push(e.stack.slice(0,500)));
+await pg.goto('file://'+path.resolve(process.argv[2]||path.resolve(__dirname,'../../index.html')));await pg.waitForTimeout(1500);
+for(const m of[1,3])console.log(await pg.evaluate(async m=>{Math.random=(s=>()=>(s=s*16807%2147483647)/2147483647)(7);criaEnredo(lePedido('Um menino foge de um dragão, '+m+' minuto'+(m>1?'s':'')));let nos=0;const f=BaseAudioContext.prototype,g0=f.createGain;f.createGain=function(){nos++;return g0.call(this)};const t0=performance.now();const x=await mixar(P);const T=performance.now()-t0;f.createGain=g0;const d=x.getChannelData(0);let pk=0,e=0;for(let i=0;i<d.length;i++){pk=Math.max(pk,Math.abs(d[i]));e+=d[i]*d[i]}window['mx'+m]=x;return `vídeo ${durTotal(P).toFixed(0)}s, preparo ${(T/1000).toFixed(1)}s, ganhos ${nos}, pico ${pk.toFixed(2)}, rms ${Math.sqrt(e/d.length).toFixed(4)}`},m));
+console.log('ERROS',er);await b.close()})()

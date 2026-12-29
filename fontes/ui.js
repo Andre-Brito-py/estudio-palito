@@ -38,7 +38,7 @@ const cIdx=()=>acharCena(P,T)[0],cena=()=>P.cenas[cIdx()],t0c=i=>P.cenas.slice(0
 const fmt=s=>`${Math.floor(s/60)}:${(s%60).toFixed(1).padStart(4,'0')}`;
 function guarda(){hist.push(JSON.stringify(P));let tm=hist.reduce((a,x)=>a+x.length,0);while(hist.length>60||hist.length>4&&tm>16e6)tm-=hist.shift().length;fut=[]}
 let modo='chat',dirAuto=true;const simples=()=>modo!=='completo';
-let tSalva;function mudou(ui=true){if(P?.narrado)sincroniza(P);if(P?.estilo)P.personagens.forEach(p=>vesteEst(p,P.estilo));sujo=true;T=Math.min(T,durTotal(P));if(ui)tudo();else desenha();clearTimeout(tSalva);tSalva=setTimeout(salvaAuto,400)}
+let tSalva;function mudou(ui=true){if(P?.narrado)sincroniza(P);if(P?.estilo)P.personagens.forEach(p=>vesteEst(p,P.estilo));sujo=true;agendaMix();T=Math.min(T,durTotal(P));if(ui)tudo();else desenha();clearTimeout(tSalva);tSalva=setTimeout(salvaAuto,400)}
 const faz=(fn,ui=true)=>{parar();guarda();fn();mudou(ui)};
 const usados=()=>{const s=new Set(P.musicaAudio?[P.musicaAudio]:[]);P.cenas.forEach(c=>c.eventos.forEach(e=>e.audio&&s.add(e.audio)));return Object.fromEntries([...s].filter(k=>audios[k]).map(k=>[k,audios[k]]))};
 async function salvaAuto(){try{await bdSet('atual',{p:JSON.stringify(P),audios:usados(),texto:textoHist,modo,dirAuto,cid});await salvaConv();ultSalvo=Date.now();if(erroSalvo==='navegador'){erroSalvo=null;pintaMem()}}catch(e){console.warn(e);if(e?.name==='QuotaExceededError'&&!salvaAuto.t){salvaAuto.t=1;for(const k of await chavesBD())if(/^mp:/.test(k))await bdDel(k);setTimeout(salvaAuto,50);return}if(erroSalvo!=='navegador'){erroSalvo='navegador';pintaMem();aviso('Não consegui salvar neste navegador. Toque em Salvar para guardar o vídeo em arquivo, ou libere espaço no disco.',9000)}}}
@@ -52,7 +52,10 @@ function desenha(){const k=tela.width/dims(P)[0];g.setTransform(k,0,0,k,0,0);qua
 window.redesenhar=()=>desenha();
 
 // --- reprodução ---
-async function tocar(){if(tocando)return parar();if(ocupado)return;ocupado=true;try{const c=ac();await c.resume();if(sujo||!buf){$('#play').textContent='Preparando…';buf=await mixar(P);sujo=false}
+// o som começa a ser montado sozinho pouco depois de o vídeo ficar pronto; se algo mudar no meio, refaz
+let mixP=null,mixT=0;const mixPronto=()=>mixP||(mixP=(async()=>{try{do{sujo=false;const b=await mixar(P,f=>{if(ocupado&&!tocando&&/^Preparando/.test($('#play').textContent))$('#play').textContent=`Preparando… ${Math.round(f*100)}%`});if(!sujo)buf=b}while(sujo);return buf}catch(e){sujo=true;throw e}finally{mixP=null}})());
+const agendaMix=()=>{clearTimeout(mixT);mixT=setTimeout(()=>{if(ocupado||tocando||mixP)return agendaMix();if((sujo||!buf)&&P?.cenas?.length)mixPronto().catch(()=>{})},1500)};
+async function tocar(){if(tocando)return parar();if(ocupado)return;ocupado=true;try{const c=ac();await c.resume();if(sujo||!buf||mixP){$('#play').textContent='Preparando…';await mixPronto()}
  if(T>=durTotal(P)-.05)T=0;const s=c.createBufferSource();s.buffer=buf;s.connect(c.destination);const ini=c.currentTime+.05;s.start(ini,T);const base=T;let ci=cIdx();tocando={s};$('#play').textContent='❚❚ Pausar';
  const f=()=>{if(!tocando||tocando.s!==s)return;T=base+Math.max(0,c.currentTime-ini);const d=durTotal(P);if(T>=d){T=d;parar();return}if(cIdx()!==ci){ci=cIdx();linha()}desenha();requestAnimationFrame(f)};f()}catch(e){parar();falha(e)}finally{ocupado=false;if(!tocando)$('#play').textContent='▶ Tocar'}}
 function parar(){if(tocando){const s=tocando.s;tocando=null;try{s.stop()}catch{}desenha()}$('#play').textContent='▶ Tocar'}
