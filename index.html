@@ -3740,11 +3740,11 @@ function dlgNarr(){parar();const evs=evNarr(),com=evs.filter(e=>e.audio&&audios[
  const conf=()=>[h('div',{class:'r rw'},campo('Voz masculina',opc(Object.keys(VNARR),P.vozN||'faber',v=>faz(()=>{P.vozN=v}),v=>VNARR[v])),campo('Ritmo',opc(Object.keys(RITMO),P.ritmoNarr||'normal',v=>faz(()=>{P.ritmoNarr=v;sincroniza(P)}),cap)),campo('Tom',opc(['normal','grave'],P.vozNarrador==='grave'?'grave':'normal',v=>faz(()=>{P.vozNarrador=v}),cap)),campo('Legenda',opc(['palavra','viva','simples'],P.legendaNarr||(P.legendaViva?'viva':'simples'),v=>faz(()=>{P.legendaNarr=v;P.legendas=true}),v=>({palavra:'Uma palavra por vez',viva:'Frase com destaque',simples:'Frase simples'})[v]))),h('div',{class:'r',css:'margin-bottom:10px'},h('button',{onclick:async()=>{am.textContent='Preparando…';try{const x=await sintetiza('Nesta cidade, todo mundo tem um segredo. Menos eu.',P.vozNarrador||'normal',m=>{am.textContent=m},{voz:P.vozN||'faber',ritmo:RITMO[P.ritmoNarr]||1});const c=ac();await c.resume();const b=c.createBuffer(1,x.data.length,x.rate);b.copyToChannel(x.data,0);const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start();am.textContent=''}catch(e){am.textContent='';er.textContent=e.message}}},'▶ Ouvir amostra'),am)];
  abre(h('h2',{},'Narração'),evs.length?[h('p',{},`${com} de ${evs.length} frases do narrador têm voz.`),...conf(),h('button',{class:'p w',onclick:()=>{dlg.close();gerarVozes(com&&com<evs.length?evs.filter(e=>!e.audio):evs)}},com&&com<evs.length?'Gerar as que faltam':com?'Gerar de novo com esta voz':'🎙 Gerar a voz do narrador'),h('details',{css:'margin-top:12px'},h('summary',{},'Usar outra voz'),h('p',{class:'m'},'O vídeo se ajusta sozinho ao tempo do áudio.'),h('div',{class:'r rw'},h('button',{onclick:gravaNarr},'● Gravar com a minha voz'),h('button',{onclick:()=>escolhe('audio/*',importaNarr)},'Importar narração pronta'),h('button',{onclick:async()=>{const t=evNarr().map(e=>e.texto).join('\n');await copia(t);aviso('Texto copiado.')}},'Copiar o texto'))),h('details',{},h('summary',{},'A voz não baixou?'),h('p',{class:'m'},'Baixe os dois arquivos pelo navegador e escolha os dois aqui.'),h('p',{},...urlVoz(P.vozN||'faber').slice(0,1).flatMap(u=>[h('a',{href:u+'?download=true',target:'_blank',rel:'noopener'},'1. Voz (63 MB)'),' · ',h('a',{href:u+'.json?download=true',target:'_blank',rel:'noopener'},'2. Configuração')])),h('button',{onclick:()=>{const f=h('input',{type:'file',multiple:true});f.onchange=async()=>{try{await instalaVoz([...f.files],P.vozN||'faber');aviso('Voz instalada.')}catch(e){er.textContent=e.message}};f.click()}},'Escolher os dois arquivos'))]:[h('p',{},'Este vídeo ainda não tem narrador.'),h('button',{class:'p w',onclick:()=>{const n=narraExistente();dlg.close();aviso(`Escrevi ${n} frases de narração. Você pode mudar o texto na linha do tempo.`,6000);dlgNarr()}},'Colocar narrador neste vídeo')],
   h('details',{open:!evs.length,css:'margin-top:12px'},h('summary',{},'Criar um vídeo novo a partir de um texto narrado'),h('p',{class:'m'},'Cada frase vira um corte. O app desenha quem, onde e o que acontece.'),tx,h('div',{class:'r rw'},h('button',{class:'p',onclick:()=>{const t=tx.value.trim();if(!t)return er.textContent='Escreva o texto do narrador.';dlg.close();if(modo!=='chat')trocaModo('chat');envia(/\n|[.!?].+[.!?].+[.!?]/.test(t)&&!NUCID.test(sa(t))?'Vídeo narrado:\n'+t:t)}},'Criar vídeo'),h('button',{onclick:()=>dlgIAN(tx.value)},'Escrever com IA grátis'))),er,h('div',{class:'r',css:'justify-content:flex-end;margin-top:12px'},h('button',{onclick:()=>dlg.close()},'Fechar')))}
-const pedidoIAN=(ideia,min)=>sisIA()+`
+let pedidoIAN=(ideia,min)=>sisIA()+`
 
 Pedido da pessoa: ${ideia||'escolha você uma ideia original no formato "Nesta cidade…"'}
 Tamanho: cerca de ${Math.round(min*31)} frases (vídeo de ${nomeMin(min)}).${min>1?' Não feche a história antes: a virada final só pode vir nas últimas frases.':''}`;
-function dlgIAN(ideia=''){parar();const hi=h('textarea',{css:'min-height:70px',value:ideia,placeholder:'Ex.: ninguém pode falar a letra A','aria-label':'Ideia'}),re=h('textarea',{css:'min-height:110px',placeholder:'Cole aqui a resposta da IA','aria-label':'Resposta'}),er=h('p',{css:'color:var(--ver);margin:6px 0'}),du=opc([...new Set(['1','2','3','5','8','10',String(PREF.min)])],String(PREF.min),()=>{},v=>`Cerca de ${nomeMin(+v)}`),b=h('button',{class:'p',onclick:async()=>{await copia(pedidoIAN(hi.value.trim(),+du.value));b.textContent='Pedido copiado ✓'}},'Copiar pedido');abre(h('h2',{},'Vídeo narrado com IA grátis'),h('b',{},'1. Conte a regra da cidade'),hi,h('div',{class:'r rw',css:'margin-bottom:12px'},du,b,h('span',{},'2. Cole em um chat de IA:'),h('a',{href:'https://claude.ai/new',target:'_blank',rel:'noopener'},'abrir o Claude')),h('b',{},'3. Traga a resposta'),re,er,h('div',{class:'r',css:'justify-content:flex-end'},h('button',{onclick:()=>dlg.close()},'Cancelar'),h('button',{class:'p',onclick:()=>{if(!re.value.trim())return er.textContent='Cole a resposta da IA.';try{const o=leIA(re.value),S=lePedido(hi.value||'nesta cidade');S.min=+du.value;const r=poeIA(o,S,'Montei');dlg.close();if(modo!=='chat')trocaModo('chat');MSGS.push({d:'eu',t:hi.value.trim()||'Roteiro da IA'});diz(r.t,r)}catch(e){er.textContent=e.message}}},'Montar vídeo')))}
+function dlgIAN(ideia=''){parar();const hi=h('textarea',{css:'min-height:70px',value:ideia,placeholder:'Ex.: dois amigos constroem um foguete no quintal','aria-label':'Ideia'}),re=h('textarea',{css:'min-height:110px',placeholder:'Cole aqui a resposta da IA','aria-label':'Resposta'}),er=h('p',{css:'color:var(--ver);margin:6px 0'}),du=opc([...new Set(['1','2','3','5','8','10',String(PREF.min)])],String(PREF.min),()=>{},v=>`Cerca de ${nomeMin(+v)}`),b=h('button',{class:'p',onclick:async()=>{await copia(pedidoIAN(hi.value.trim(),+du.value));b.textContent='Pedido copiado ✓'}},'Copiar pedido');abre(h('h2',{},'Vídeo narrado com IA grátis'),h('b',{},'1. Conte a sua ideia'),hi,h('div',{class:'r rw',css:'margin-bottom:12px'},du,b,h('span',{},'2. Cole em um chat de IA:'),h('a',{href:'https://claude.ai/new',target:'_blank',rel:'noopener'},'abrir o Claude')),h('b',{},'3. Traga a resposta'),re,er,h('div',{class:'r',css:'justify-content:flex-end'},h('button',{onclick:()=>dlg.close()},'Cancelar'),h('button',{class:'p',onclick:()=>{if(!re.value.trim())return er.textContent='Cole a resposta da IA.';try{const o=leIA(re.value),S=lePedido(hi.value||'nesta cidade');S.min=+du.value;const r=poeIA((o.fora=1,o),S,'Montei');dlg.close();if(modo!=='chat')trocaModo('chat');MSGS.push({d:'eu',t:hi.value.trim()||'Roteiro da IA'});diz(r.t,r)}catch(e){er.textContent=e.message}}},'Montar vídeo')))}
 // ---- desenho: selos e legenda de uma palavra ----
 function desenhaSelos(g,W,H,c,topo,t){for(const[n,v]of Object.entries(c.selos||{})){const p=topo[n];if(!p||p[0]<-40||p[0]>W+40)continue;const cor=/^[♥]+$/.test(v)?'#ff4d5e':/^[▮▯]+$/.test(v)?'#4fdc6a':/^R\$/.test(v)?'#7be08a':'#ffd93b',am=Math.min(66,(Object.keys(c.selos).length>3?W*.155:W*.4)/Math.max(1.4,v.length*.62)),y=Math.max(46,p[1]-am*.75+S(t*3+p[0])*3),k=.85+.15*suave(lim(t/.18,0,1));g.save();g.translate(lim(p[0],50,W-50),y);g.scale(k,k);g.font=`900 ${am}px "Trebuchet MS",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=am*.26;g.strokeStyle='#12141f';g.strokeText(v,0,0);g.fillStyle=cor;g.fillText(v,0,0);g.restore()}}
 const CHAVE=/^(poder|monstro|nada|menos|nunca|ninguem|segredo|zero|morr|gigante|proibid|regra|desafio|perde|ganh|estatua|dragao|sum|unic|todo|verdade|mentira|fogo|raio|sozinh|magi|pior|melhor|acord|medo|correu|fug|chor|riu)/;
@@ -4407,7 +4407,7 @@ function maisFiel(S){if(PREF.risca===0||S.seed)return;const nota=q=>{const c=sa(
  if(m&&m.n&&!S.cid&&!S.dom&&!S.dote&&!S.quer&&S.alvo!=='duo'&&(!S.x||m.c.xi)){const T=leTema(S.txt||'',S);if(T){const c={...JSON.parse(JSON.stringify(S)),tema:T,alvo:'tema'};try{const n=nota(planeja(c));if(n<m.n)m={n,c}}catch(e){console.warn(e)}}}
  if(m)Object.assign(S,m.c)}
 // versão com IA: outra leitura compara pedido e roteiro, e manda corrigir
-async function auditaIA(txt,bruto){const t=await gemini('Você confere se um roteiro cumpre um pedido. Seja rigoroso e literal. Responda só com JSON: {"itens":[{"n":"exigência curta","ok":true}],"desvio":"o que o roteiro inventou que contradiz ou toma o lugar da ideia pedida, ou vazio"}. Liste cada exigência do pedido: personagens, características, objetos, lugar, regra do mundo, acontecimentos, ordem, tom, final e proibições. Marque ok só se estiver na narração e influenciar a história.',`PEDIDO:\n"""${txt}"""\n\nROTEIRO:\n${bruto}`),j=JSON.parse(t.match(/\{[\s\S]*\}/)[0]);return{l:j.itens.slice(0,12).map(x=>({n:String(x.n).slice(0,70),ok:x.ok===true})),d:String(j.desvio||'')}}
+async function auditaIA(txt,bruto){const t=await gemini('Você confere se um roteiro cumpre um pedido. Seja rigoroso e literal. Responda só com JSON: {"itens":[{"n":"exigência curta","ok":true}],"desvio":"o que o roteiro inventou que contradiz ou toma o lugar da ideia pedida, ou vazio"}. Liste cada exigência do pedido: personagens, características, objetos, lugar, regra do mundo, acontecimentos, ordem, tom, final e proibições. Marque ok só se estiver na narração e influenciar a história. O primeiro item é sempre a ação central do pedido (quem faz o quê); marque falso se o roteiro conta outra história, mesmo que cite as mesmas palavras. Em desvio, aponte também turistas, moradores ou multidão comentando sem o pedido ter falado deles.',`PEDIDO:\n"""${txt}"""\n\nROTEIRO:\n${bruto}`),j=JSON.parse(t.match(/\{[\s\S]*\}/)[0]);return{l:j.itens.slice(0,12).map(x=>({n:String(x.n).slice(0,70),ok:x.ok===true})),d:String(j.desvio||'')}}
 async function fiscalIA(txt,bruto,escreve){if(PREF.risca===0)return{r:bruto,l:null};let a;try{a=await auditaIA(txt,bruto)}catch(e){console.warn('conferência',e);return{r:bruto,l:null}}const f=a.l.filter(x=>!x.ok).map(x=>x.n);if(!f.length&&a.d.length<=12)return{r:bruto,l:a.l};
  let r2;try{r2=await escreve(`O roteiro abaixo não cumpriu o pedido.\n${f.length?'Faltou: '+f.join('; ')+'.\n':''}${a.d?'Desvio: '+a.d+'\n':''}Reescreva inteiro. A ideia do pedido tem que ser o centro: ela abre, causa o problema e resolve o final.\n\nPEDIDO:\n"""${txt}"""\n\nROTEIRO A CORRIGIR:\n${bruto}`);leIA(r2)}catch(e){console.warn('reescrita',e);return{r:bruto,l:a.l}}
  // confere de novo: só vale ✓ o que foi visto na versão nova
@@ -5396,21 +5396,390 @@ const planeja0=planeja;planeja=function(S){const p=planeja0(S),e=trama3(S);if(!e
  const bic=w=>{try{return!!descreve(w).bicho}catch{return false}};if(S.vil)el.V=p.el.V;
  const gera=(k,X0,cap)=>{const c={},X=X0||(S.x?S.x.join(' ').replace(/\s+(perdid|desaparecid|sumid|roubad)[oa]s?\b.*$/i,''):''),xw=X.split(' ').slice(1).join(' '),xf=/^as? /.test(X);if(k==='porta'){const w=xw.split(' ')[0];c.xa=bic(xw)||papelDe(sa(w));c.xv=c.xa;c.XA=cap2(w);if(c.xa)el[c.XA]=xw}
  if(k==='treino')el.V=S.lugar==='cozinha'||/cozin|chef/.test(sa(S.quer))?'cozinheiro com bigode':'homem com bigode e terno';if(k==='recolhido')el.V=el.V||'vovô com barba e capa azul';
- if(k==='desenho'||k==='sala'){const w=(S.ali?.w||(sa(t.replace(new RegExp('\\b'+S.her.w+'\\b','i'),'')).match(LACO)||[])[0]||'criança').toLowerCase(),lf=/a$|mae|filha/.test(sa(w))&&!/crianca/.test(sa(w));c.LA=cap2(w);c.L=(lf||/crian/.test(sa(w))?'a ':'o ')+w;c.lf=lf;el[c.LA]=/^(mae|mulher|esposa)/.test(sa(w))?'mulher':/^(pai|marido)/.test(sa(w))?'homem':(lf?'menina com cabelo castanho e vestido amarelo':'menino com cabelo castanho e camisa verde')}
- if(k==='fita'){const f=/as$|irmãs/.test(S.her?.w||'');c.A1=f?'Nina':'Téo';c.A2=f?'Malu':'Caio';c.o2=f?'a':'o';c.Um=f?'A outra':'O outro';const m=t.match(/por (?:causa|conta) (d\S+)\s+(.+?)[.!]*$/i);c.dZ=m?(m[1]+' '+m[2]).toLowerCase():'de uma besteira';el[c.A1]=f?'menina com cabelo ruivo e vestido azul':'menino com cabelo ruivo e camisa azul';el[c.A2]=f?'menina com cabelo preto e vestido amarelo':'menino com cabelo preto e camisa amarela';H=ref=c.A1;hd=el[c.A1]}
+ if(k==='desenho'||k==='sala'||k==='ensinar'){const w=(S.ali?.w||(sa(t).replace(sa(S.her?.w||''),'').match(LACO)||[])[0]||'criança').toLowerCase(),lf=/a$|mae|filha/.test(sa(w))&&!/crianca/.test(sa(w));c.LA=cap2(w);c.L=(lf||/crian/.test(sa(w))?'a ':'o ')+w;c.lf=lf;el[c.LA]=/^(mae|mulher|esposa)/.test(sa(w))?'mulher':/^(pai|marido)/.test(sa(w))?'homem':(lf?'menina com cabelo castanho e vestido amarelo':'menino com cabelo castanho e camisa verde')}
+ if(k==='fita'){const f=/as$|irmãs/.test(S.her?.w||'');c.A1=f?'Nina':'Téo';c.A2=f?'Malu':'Caio';c.o2=f?'a':'o';c.Um=f?'A outra':'O outro';const m=t.match(/por (?:causa|conta) (d\S+)\s+(.+?)[.!]*$/i);c.dZ=m?(m[1]+' '+m[2]).toLowerCase():'de uma besteira';const nn=t.match(/([A-ZÀ-Ý][a-zà-ÿ]+) e (?:[ao] )?([A-ZÀ-Ý][a-zà-ÿ]+)/);if(nn){c.A1=nn[1];c.A2=nn[2];c.o2=FEMN(nn[2])?'a':'o';c.Um=FEMN(nn[2])?'A outra':'O outro'}el[c.A1]=f?'menina com cabelo ruivo e vestido azul':'menino com cabelo ruivo e camisa azul';el[c.A2]=f?'menina com cabelo preto e vestido amarelo':'menino com cabelo preto e camisa amarela';if(nn)for(const N of[c.A1,c.A2])el[N]=FEMN(N)?'menina com cabelo ruivo e vestido amarelo':'menino com cabelo preto e camisa azul';H=ref=c.A1;hd=el[c.A1]}
  if(k==='atalho'){const m=!cap&&t.match(/([A-ZÀ-Ý][a-zà-ÿ]{2,}) e (?:([ao]) )?([A-ZÀ-Ý][a-zà-ÿ]{2,})/);let f2;if(m){H=ref=m[1];c.A2=m[3];f2=FEMN(m[3])||m[2]==='a'}else{const f=cap?p.fem:/duas/i.test(t);if(!cap)H=ref=f?'Nina':'Téo';c.A2=['Malu','Caio','Sofia','Beto'].filter(n=>n!==H&&FEMN(n)===!!f)[0]||'Beto';f2=f}el[c.A2]=f2?'menina com cabelo preto e camisa amarela':'menino com cabelo preto e camisa amarela';if(!cap&&!S.her)hd=FEMN(H)?'menina':'menino'}
- const Xs=/^[oa]s /.test(X),lc='@'+((!cap||k!=='atalho')&&!(k==='desenho')&&NOMEPRE[S.lugar]||({pegadas:'casa assombrada',atalho:'floresta',sala:'escola',desenho:'sala',treino:'palco',segredo:'floresta'})[k]||'praça').toLowerCase()+(S.ceu==='noite'?' noite':'');
- const E=(S.tema?.E||t).trim().replace(/[.!]+$/,'').replace(/^((?:um|uma|o|a)\s+\S+)\s+que\s+/i,'$1 '),kk=S.tema?.k||(t.match(/(?:descobr|encontr|ach)\w*\s+((?:um|uma)\s+.+?)[.!]*$/i)||[])[1]||'aquilo';
- let tx=TS[k](c);const M={X,Xc:X?cap2(X):'',xo:xf?'a':'o',XEla:xf?'Ela':'Ele',lc,q:S.quer||'',Y:S.dote||'',Ec:E?cap2(E):'',k:kk.replace(/^um /,'o ').replace(/^uma /,'a '),L:c.L||'',Lc:c.L?cap2(c.L):'',Lo:c.lf?'a':'o',sumiu:Xs?'sumiram':'sumiu',voltou:Xs?'voltaram':'voltou',x:X};tx=tx.replace(/\{(X|Xc|xo|XEla|lc|q|Y|Ec|k|L|Lc|Lo|sumiu|voltou|x)\}/g,(m,a)=>M[a]).replace(/@[^;|\n]*/g,m=>m.replace(/( (?:noite|manhã|tarde|chuva))(?= (?:noite|manhã|tarde|chuva)\b)/g,''));
- if(S.min<=1&&!S.longo)tx=tx.split('\n').filter(l=>l[0]!=='°').join('\n');tx=tx.replace(/^°/gm,'');if(ref!==p.ref)tx=tx.replace(/(^|\n)([^|\n]*)/g,(m,a,b)=>a+b.replace(/\{H\}/g,ref));return p.sx(tx)};
+ const Xs=/^[oa]s /.test(X),lc='@'+((!cap||k!=='atalho')&&!(k==='desenho')&&NOMEPRE[S.lugar]||({pegadas:'casa assombrada',atalho:'floresta',sala:'escola',desenho:'sala',treino:'palco',segredo:'floresta',...LUG4(S)})[k]||'praça').toLowerCase()+(S.ceu==='noite'?' noite':'');
+ const E=fraseE(S),fk=S.fato&&S.fato.k===k&&S.fato.n?defN(nomeN(S.fato.n)):'',kk=fk||S.tema?.k||(t.match(/(?:descobr|encontr|ach)\w*\s+((?:um|uma)\s+.+?)[.!]*$/i)||[])[1]||'aquilo';
+ c.ec=!!S.fato;c.rua=S.lugar&&!/casa|quarto|sala|castelo|hospital|escola|hotel/.test(sa(NOMEPRE[S.lugar]||''));const kv=coisaN(c,kk,el,H,!!fk||!cap);let tx=TS[k](c);const M={...kv,X,Xc:X?cap2(X):'',xo:xf?'a':'o',XEla:xf?'Ela':'Ele',lc,q:S.quer||'',Y:S.dote||'',Ec:E?cap2(E):'',k:kk.replace(/^um /,'o ').replace(/^uma /,'a '),L:c.L||'',Lc:c.L?cap2(c.L):'',Lo:c.lf?'a':'o',sumiu:Xs?'sumiram':'sumiu',voltou:Xs?'voltaram':'voltou',x:X};tx=tx.replace(/\{(X|Xc|xo|XEla|lc|q|Y|Ec|estava|abriu|kp|Kc|dk|ko|k|L|Lc|Lo|sumiu|voltou|x)\}/g,(m,a)=>M[a]).replace(/@[^;|\n]*/g,m=>m.replace(/( (?:noite|manhã|tarde|chuva))(?= (?:noite|manhã|tarde|chuva)\b)/g,''));
+ if(S.min<=1&&!S.longo)tx=tx.split('\n').filter(l=>l[0]!=='°').join('\n');tx=tx.replace(/^°/gm,'');if(!cap)tx=apresenta(tx,S,H,p.fem,el,E);tx=tx.replace(/\{dele\}/g,p.fem?'dela':'dele').replace(/;(\s*;)+/g,';').replace(/;\s*(?=\n|$)/g,'').replace(/\|\s*;/g,'|');if(ref!==p.ref)tx=tx.replace(/(^|\n)([^|\n]*)/g,(m,a,b)=>a+b.replace(/\{H\}/g,ref));return p.sx(tx)};
  let tx=gera(k0);
- // vídeo longo: capítulos completos com o mesmo herói, em vez de encher a história
- const hum=!bic(S.her?.w||'')&&!['fita'].includes(k0),fila=hum?embar(['atalho','porta','recolhido','semforca',...(S.g==='Comédia'||S.g==='Fofura'?[]:['pegadas'])].filter(k=>k!==k0&&!(k==='recolhido'&&S.vil))):[],LG=['Algum tempo depois, {H} já achava que tinha visto de tudo.','Os meses passaram. {H} mudou um pouco.','No ano seguinte, a vida de {H} virou de novo.','Dizem que cada um tem mais de uma história. {H} teve.'];let nc=1;
- while(S.min>1&&fila.length&&segN(tx)<S.min*60-34){const k=fila.shift(),l=LG[(nc-1)%4].replace('{H}',ref),x=gera(k,({porta:p.fem?'a cachorra':'o cachorro',recolhido:'a música da cidade',semforca:'a coragem'})[k],1);nc++;tx+='\n'+cap2(l)+' | @campo tarde; H andar; !distante\n'+x}
  for(const n in ELE3)if(new RegExp('(^|[^\\wÀ-ÿ])'+n+' [a-zà-ÿ]|[:! ]'+n+'(?![\\wÀ-ÿ])','m').test(tx.replace(/(^|\n)[^|\n]*/g,'$1'))&&!el[n]&&n!==H)el[n]=ELE3[n];
  if(S.xi&&!['porta','recolhido','semforca'].includes(k0)){S.x=null;S.alvo=null;delete S.xi}hd=FAM3[sa(hd||'')]||hd;for(const n in el)el[n]=FAM3[sa(el[n])]||el[n];S.trama=k0;return{...p,nova:true,semD:1,serio:1,tx,extra:[],tit:TIT3[k0],ch:TIT3[k0],el,H,ref,hd,dk:'nenhum',O:{n:'',g:'m',m:'nenhum'},D:{n:'',a:''}}})};
 // nas outras tramas, marca e objeto que ninguém pediu saem da história quando dá para tirar sem furar o enredo
 function semBugiganga(p,S){const w=x=>sa(x||'').split(' ')[0].slice(0,6),o=w(p.O?.n),d=w(p.D?.n);if(p.nova||!o)return p;const l=p.tx.split('\n'),f=l.filter(x=>{const n=sa(x.split('|')[0]);return x.startsWith('###')||!(o&&n.includes(o)||d&&n.includes(d))});return f.length>=14&&l.length-f.length<=5?{...p,tx:f.join('\n'),semD:1,dk:'nenhum'}:p}
+
+// ===== A HISTÓRIA É SOBRE O PEDIDO: tramas por tipo de acontecimento, com as palavras da pessoa no centro =====
+// {Ec} frase do pedido; {k}/{Kc}/{dk} coisa principal; {kp} como ela aparece na cena; {L}/{Lc} outra pessoa
+Object.assign(TS,{
+construir:c=>`{Ec}. | {lc}; H andar; !distante aproxima
+Começou com um desenho no caderno. | @quarto; H escrever ~desenho; !medio H
+Faltava tudo: material, espaço e dinheiro. | {lc}; H procurar ~faltava; H ombros ~dinheiro; !aberto
+O vizinho olhava por cima do muro. | {lc}; +muro; Vizinho bracoscruzados ~olhava; !medio Vizinho
+Isso não vai dar certo, ele falou. | Vizinho negar ~certo; H parado; !aberto
+Na primeira tentativa, {k} desmontou. | {lc}; *poeira ~desmontou; *tremor ~desmontou; H assustar ~desmontou; !aberto
+Na segunda, também. | {lc}; *poeira ~também; H facepalm ~também; !medio H
+{H} ficou olhando as peças no chão até escurecer. | {lc} noite; H sentar ~olhando; :H triste; !distante aproxima
+Aí o vizinho pulou o muro. | {lc} noite; Vizinho pular ~pulou; H assustar ~pulou; !aberto
+Não falou nada. Só segurou de um lado. | Vizinho empurrar ~segurou; H empurrar ~lado; !aberto
+Eu tentei fazer isso quando era pequeno, disse depois. | Vizinho sentar; H sentar; :Vizinho triste; !medio Vizinho
+Nunca terminei. | Vizinho negar ~nunca; !close Vizinho aproxima
+No outro dia, vieram ele e a rua inteira. | {lc} manhã; M entrar ~rua; H assustar ~vieram; !aberto
+Cada um trouxe uma coisa que estava sobrando. | {lc}; +caixa; M andar ~trouxe; !aberto direita
+E {k} ficou pront{ko}. | {lc} tarde; {kp}; M aplaudir ~pront; H comemorar ~pront; !aberto
+Ninguém teve coragem de chegar perto. | {lc}; {kp}; M parado; :H medo; !distante
+{H} respirou fundo e foi. | {kp}; H andar ~foi; :H determinado; !medio H aproxima
+Funcionou. | {kp}; *luzdivina ~funcionou; *estrelas ~funcionou; M comemorar ~funcionou; !aberto orbita
+O vizinho chorou. Disse que era poeira. | Vizinho chorar ~chorou; H rir ~poeira; !medio Vizinho
+Na segunda-feira, ele bateu na porta com outro desenho. | @sala; +porta; #toctoc ~bateu; Vizinho mostrarobj carta ~desenho; H pular ~desenho; !aberto`,
+medo:c=>`{Ec}. | {lc}; {kp}; H frio ~medo; :H medo; !medio H aproxima
+Não contava para ninguém. Inventava desculpa. | @escola; H negar ~contava; H ombros ~desculpa; !medio H
+Festa? Estava com dor de barriga. Passeio? Tinha prova. | @escola; Bia chamar H ~festa; H negar ~barriga; !aberto
+Até a noite em que o irmão menor sumiu. | @cidade noite; Mãe procurar ~sumiu; H assustar ~sumiu; !aberto
+Procuraram na rua inteira. | @cidade noite; M procurar ~procuraram; !distante
+{H} sabia onde ele estava. | :H chocado; H pensar ~sabia; !close H aproxima
+No único lugar onde {H} nunca entrava. | {lc} noite; {kp}; H parado; !distante
+Por causa {dk}. | {lc} noite; {kp}; :H apavorado; !close H
+Dava para chamar alguém. Ia demorar. | H procurar ~chamar; !medio H
+{H} foi. Contando os passos. | {lc} noite; H furtivo ~foi; #passos ~passos; !aberto
+No décimo, quis voltar. | H frio ~voltar; #coracao ~voltar; !close H
+No vigésimo, ouviu um choro baixinho. | H assustar ~choro; !medio H aproxima
+O irmão estava encolhido no canto. | Irmão sentar ~encolhido; :Irmão apavorado; H andar; !aberto
+Eu também estou com medo, falou {H}. | H ajoelhar ~também; :H emocionado; !close H
+Segura a minha mão. | H apontar Irmão ~segura; Irmão levantar ~mão; !aberto
+Saíram juntos, bem devagar. | {lc} noite; H andar; Irmão andar; !distante
+O medo não foi embora. | @cidade manhã; H sentar; Irmão sentar; !medio H
+Mas agora {H} conta para alguém quando ele vem. | H chamar Bia ~conta; Bia abracar H ~alguém; :H aliviado; !aberto`,
+ensinar:c=>`{Ec}. | {lc}; H apontar ~ensina; ${c.LA} parado; !aberto
+Na primeira vez, saiu tudo errado. | {lc}; ${c.LA} facepalm ~errado; #erro ~errado; !medio ${c.LA}
+{Lc} quis desistir. | ${c.LA} bracoscruzados ~desistir; :${c.LA} triste; !close ${c.LA}
+{H} não deu bronca. Fez de novo, mais devagar. | H negar ~bronca; H empurrar ~devagar; !medio H
+Olha a minha mão, falou. Agora, a sua. | H apontar ${c.LA} ~mão; ${c.LA} concordar ~sua; !close H aproxima
+Toda semana, na mesma hora, no mesmo lugar. | {lc}; H rir; ${c.LA} rir; !distante
+Um dia, ficou bom. | ${c.LA} pular ~bom; *estrelas ~bom; H aplaudir ~bom; !aberto
+No outro, ficou melhor que o de {H}. | {lc}; ${c.LA} comemorar ~melhor; H assustar ~melhor; !aberto
+{H} riu. Depois, ficou em silêncio. | H rir ~riu; H parado; :H emocionado; !close H aproxima
+O tempo passou. As mãos de {H} começaram a tremer. | {lc} tarde; H frio ~tremer; :H cansado; !medio H
+{Lc} fingia que não via. | ${c.LA} parado; :${c.LA} triste; !close ${c.LA}
+Até que, um dia, {H} parou no meio. | {lc}; H parado; :H confuso; !medio H aproxima
+Não lembrava o que vinha depois. | H pensar ~lembrava; :H triste; !close H
+{Lc} chegou perto e segurou as mãos {dele}. | ${c.LA} andar ~perto; H assustar ~segurou; !aberto
+Olha a minha mão, falou. Agora, a sua. | ${c.LA} apontar H ~mão; H chorar ~sua; !close ${c.LA}
+Fizeram tudo de novo, mais devagar. | {lc}; H empurrar ~fizeram; ${c.LA} empurrar ~fizeram; !aberto
+Não saiu igual. Saiu melhor. | {lc} tarde; H rir ~melhor; ${c.LA} abracar H ~melhor; *coracoes ~melhor; !distante aproxima`,
+preso:c=>`{Ec}. | {lc}; H assustar; :H chocado; !distante aproxima
+{H} gritou até ficar sem voz. Ninguém respondeu. | {lc}; H chamar ~gritou; H ofegante ~respondeu; !medio H
+No primeiro dia, esperou ajuda. | {lc}; H sentar ~esperou; !distante
+No segundo, parou de esperar. | H levantar ~parou; :H determinado; !medio H debaixo
+Contou o que tinha e o que faltava. | H procurar ~tinha; H ombros ~faltava; !aberto
+Faltava quase tudo. | H parado; :H medo; !close H aproxima
+Tentou sair pelo caminho mais curto. Quase não voltou. | {lc}; H correr ~sair; H cair ~voltou; *tremor ~voltou; !aberto mao
+Naquela noite, pensou em quem estava em casa. | {lc} noite; H sentar; H chorar ~casa; !medio H
+E lembrou: quem se perde faz sinal. | *ideia H ~sinal; H levantar ~sinal; !close H aproxima
+Juntou tudo o que brilhava. | {lc} noite; H pegar ~juntou; *estrelas ~brilhava; !aberto
+Acendeu. Esperou. Nada. | {lc} noite; *luzdivina ~acendeu; H sentar ~esperou; !distante
+Fez de novo na noite seguinte. E na outra. | {lc} noite; *luzdivina ~novo; H levantar ~outra; :H cansado; !distante
+Na sétima noite, uma luz piscou de volta. | {lc} noite; *flash ~piscou; H assustar ~piscou; :H emocionado; !medio H aproxima
+Bem longe dali, uma menina tinha visto da janela. | @quarto noite; +janela; Bia apontar ~visto; :Bia chocado; !medio Bia
+Contou para todo mundo. Só a mãe acreditou. | @sala noite; Bia chamar Mãe ~contou; Mãe concordar ~acreditou; !aberto
+Bastou. | @cidade noite; Mãe telefonar; #telefone ~bastou; !medio Mãe
+Quando a ajuda chegou, {H} não conseguiu falar. | {lc} manhã; Socorrista correr ~chegou; H chorar ~falar; !aberto
+Já em casa, {H} procurou aquela janela. | @cidade noite; H procurar ~procurou; !distante
+E piscou a luz três vezes. | @cidade noite; *flash ~três; H acenar ~três; :H feliz; !medio H aproxima`,
+salvar:c=>`Era um dia igual aos outros. | {lc}; {kp}; H acenar; M andar; !aberto
+Até o primeiro estalo. | {lc}; #grave ~estalo; *tremor ~estalo; H assustar ~estalo; M assustar ~estalo; !aberto mao
+{Ec}. Mas não foi como contam. | {lc}; {kp}; H parado; :H medo; !medio H aproxima
+No primeiro segundo, {H} congelou. | :H apavorado; H frio ~congelou; #coracao ~congelou; !close H
+No segundo, pensou em fugir. Dava tempo. | H andar ~fugir; !medio H
+Aí ouviu alguém chorando. | H assustar ~chorando; :H chocado; !close H aproxima
+{H} voltou. | {lc}; {kp}; H correr ~voltou; :H determinado; *riscos; !aberto direita
+Tudo tremia. A saída estava fechada. | *tremor ~tremia; *fumaca ~saída; M assustar ~fechada; !aberto mao
+${c.um?'{H} encontrou {k} no canto mais escuro. | {lc}; {kp}; H assustar ~encontrou; !medio H aproxima\nOlha para mim, falou. Já vamos sair.':'Olha para mim, falou. Um de cada vez.'} | H chamar ~olha; :H determinado; !close H
+As mãos doíam. Não soltou. | H empurrar ~soltou; :H esforço; !medio H
+${c.um?'{H} foi abrindo caminho com o próprio corpo. | {kp}; H empurrar ~caminho; :H esforço; !aberto':'Um por um, todos saíram. | M correr ~saíram; H acenar ~saíram; !aberto'}
+${c.um?'Saíram. Um segundo depois, veio tudo abaixo. | {lc}; {kp};':'Quando passou a última pessoa, veio tudo abaixo. | {lc};'} *explosao ~abaixo; *poeira ~abaixo; H deslizar ~abaixo; !aberto mao
+No jornal, escreveram que {H} não teve medo. | @cidade manhã; M ler ~jornal; !aberto
+{H} leu e riu. | @sala; H ler ~leu; H rir ~riu; !medio H
+Teve medo o tempo inteiro. | H negar ~medo; !close H aproxima
+Naquela semana, deixaram um bilhete na porta. | @cidade; +porta; H pegar ~bilhete; !aberto
+Eu vi você tremendo, dizia. E vi você ficar. | H ler ~dizia; H chorar ~ficar; :H emocionado; !close H aproxima`,
+ciume:c=>`{Ec}. | {lc}; H bracoscruzados; :H triste; !medio H aproxima
+Antes, a casa inteira era {dele}. | @sala; H pular ~casa; H dancar ~inteira; !aberto
+Agora era tudo do bebê. | @quarto; Mãe rir ~bebê; H parado; !aberto
+Fala baixo, ele está dormindo. | Mãe silencio ~baixo; H vergonha ~dormindo; !medio Mãe
+{H} parou de falar alto. Depois, parou de falar. | @sala; H sentar ~parou; :H triste; !distante aproxima
+Ninguém percebeu. Foi o que mais doeu. | :H triste; !close H aproxima
+Uma noite, o bebê chorou e não parava mais. | @quarto noite; +berco; Mãe surtar ~parava; !aberto
+A mãe tentou. O pai tentou. | @quarto noite; Mãe dancar ~mãe; Pai rezar ~pai; !aberto
+{H} levantou, brav{o}. Chega! | H levantar ~levantou; H bravo ~chega; !medio H
+O bebê parou. | @quarto noite; +berco; Mãe assustar ~parou; Pai assustar ~parou; !aberto
+Olhou para {H}. E riu. | +berco; H assustar ~riu; !close H aproxima
+{H} chegou perto, desconfiad{o}. | +berco; H furtivo ~perto; !medio H
+Falou de novo, baixinho. Ele riu de novo. | +berco; H sussurrar ~baixinho; H rir ~riu; !close H
+Ele só ri para você, a mãe falou. | Mãe apontar H ~você; :Mãe feliz; !medio Mãe
+{H} fingiu que não ligou. | H ombros ~ligou; H rir; !close H
+Na noite seguinte, foi sem ninguém chamar. | @quarto noite; +berco; H andar ~foi; !aberto
+Ficou do lado do berço e contou como era antes. | +berco; H parado; H chamar ~contou; !medio H
+Antes era bom, falou. Mas era meio quieto. | +berco; H rir ~quieto; *coracoes ~quieto; :H feliz; !medio H`,
+devolver:c=>`{Ec}. Mas isso foi no fim. | {lc}; H parado; :H envergonhado; !distante aproxima
+No começo, {H} pegou {k} e ninguém descobriu. | {lc} noite; {kp}; H furtivo ~pegou; !aberto
+Esse era o problema. | H parado; :H medo; !close H aproxima
+Na primeira noite, fez planos. | @quarto noite; H pensar ~planos; :H convencido; !medio H
+Na segunda, não dormiu. | @quarto noite; H espreguicar ~dormiu; :H cansado; !medio H
+Na terceira, viu no jornal de quem era. | @sala; H ler ~jornal; H assustar ~quem; !close H aproxima
+Uma senhora. Era tudo o que ela tinha. | @cozinha; Senhora sentar; :Senhora triste; !distante aproxima
+Dava para deixar na porta e correr. | @cidade noite; +porta; H furtivo ~deixar; !aberto
+{H} deixou. E correu. | @cidade noite; +porta; {kp}; H correr ~correu; *riscos; !aberto direita
+Parou na esquina. | @cidade noite; H ofegante ~parou; !medio H
+Voltou e tocou a campainha. | +porta; H andar ~voltou; #toctoc ~tocou; :H determinado; !aberto
+Fui eu, falou. | Senhora parado; H vergonha ~fui; :H envergonhado; !close H
+Ela olhou por muito tempo. | Senhora bracoscruzados ~olhou; :Senhora desconfiado; !close Senhora aproxima
+{H} esperou a polícia. | H parado; :H medo; !medio H
+Já comeu hoje?, ela perguntou. | Senhora chamar H ~comeu; :Senhora neutro; !medio Senhora
+{H} não soube responder. | H chorar ~responder; !close H aproxima
+Ela colocou mais um prato na mesa. | @cozinha; +mesa; Senhora andar ~colocou; H sentar ~mesa; !aberto
+{H} volta toda quinta. Conserta o telhado, leva as compras. | @cozinha; H andar ~compras; Senhora rir ~volta; !aberto
+Ela nunca contou para ninguém. | Senhora sentar; H sentar; :Senhora feliz; !distante`,
+tentar:c=>`{Ec}. | {lc}; H parado; :H triste; !medio H aproxima
+Todo mundo tinha um conselho. | {lc}; M apontar H ~conselho; H parado; !aberto
+Relaxa. Treina mais. É fácil. | M chamar ~relaxa; M ombros ~fácil; !aberto orbita
+Não era. | H negar ~era; !close H
+{H} tentava escondid{o}, para ninguém ver o erro. | {lc} noite; H furtivo ~escondid; H facepalm ~erro; !distante
+Um dia, uma menina viu. | {lc}; Bia entrar ~menina; H assustar ~viu; !aberto
+Ela não riu. Perguntou se podia tentar junto. | Bia chamar H ~tentar; :Bia feliz; !medio Bia
+Ela também não conseguia. | Bia ombros ~conseguia; Bia rir; !close Bia
+Erraram juntos a tarde inteira. | {lc} tarde; H cair ~erraram; Bia cair ~juntos; !aberto
+Foi a primeira vez que errar teve graça. | H rir ~graça; Bia rir ~graça; !aberto
+Virou encontro marcado. | {lc}; H acenar; Bia acenar ~encontro; !distante
+Aí chegou o dia importante, com todo mundo olhando. | {lc}; M parado; H frio ~olhando; !aberto
+{H} procurou a menina no meio das pessoas. | {lc}; M parado; H procurar ~procurou; :H medo; !medio H
+Ela levantou a mão: pode errar. | Bia acenar ~levantou; :Bia feliz; !close Bia aproxima
+{H} respirou. Parou de pensar nos outros. | :H determinado; !close H aproxima
+E foi. | {lc}; H correr ~foi; *riscos; !medio H direita
+Dessa vez, deu certo. | {lc}; H comemorar ~certo; M comemorar ~certo; *confete ~certo; #plateia ~certo; !aberto orbita
+{H} nem ouviu os gritos. Foi direto até a menina. | H correr ~direto; Bia pular ~menina; !aberto
+Agora é a sua vez, falou. | H apontar Bia ~sua; Bia assustar ~vez; :H feliz; !medio H`,
+parou:c=>`{Ec}. | {lc}; H sentar; :H dor; !medio H aproxima
+O médico falou muita coisa. {H} só ouviu: talvez. | @hospital; Doutor chamar ~falou; H sentar; :H chocado; !aberto
+Na primeira semana, vieram visitas. | @quarto; M entrar ~visitas; H acenar ~visitas; !aberto
+Na terceira, veio o silêncio. | @quarto; H sentar; :H triste; #grilosilencio; !distante
+Da janela, dava para ver os outros continuando. | @quarto; +janela; H sentar ~janela; :H triste; !close H aproxima
+Um dia, um menino parou lá embaixo. | @cidade; Menino entrar ~menino; !aberto
+Ele imitava {H}. Fazia tudo errado. | @cidade; Menino dancar ~imitava; Menino cair ~errado; !medio Menino
+{H} aguentou dois minutos. | @quarto; +janela; H bracoscruzados ~aguentou; !close H
+Não é assim! O braço, mais alto! | @quarto; +janela; H chamar ~assim; H apontar ~alto; !medio H
+No outro dia, ele voltou. Com mais três. | @cidade; Menino acenar ~voltou; M entrar ~três; !aberto
+{H} ensinava de cima. Eles aprendiam embaixo. | @cidade; Menino dancar ~aprendiam; M dancar ~aprendiam; !distante
+As semanas passaram mais rápido. | @quarto; +janela; H rir ~rápido; :H feliz; !medio H
+Quando o médico deixou, {H} desceu. | @cidade manhã; H andar ~desceu; :H medo; !aberto
+O primeiro passo saiu torto. | @cidade; H cambalear ~torto; M assustar ~torto; !medio H mao
+Ninguém riu. | @cidade; Menino parado; M parado; !aberto
+O braço, mais alto, falou o menino. | Menino apontar ~alto; :Menino feliz; !close Menino
+{H} levantou o braço. | @cidade; H comemorar ~levantou; *luzdivina H ~levantou; :H emocionado; !medio H debaixo`,
+amizade:c=>`{Ec}. | {lc}; {kp}; H parado; !distante aproxima
+Ninguém gostou da ideia. Nem de um lado, nem do outro. | {lc}; {kp}; H parado; :H triste; !aberto
+Começou com uma distância. Dez passos. | {lc}; {kp}; H sentar ~distância; !distante
+{H} sentava de um lado. Do outro, só olhavam. | {lc}; {kp}; H sentar; !medio H
+Na semana seguinte, nove passos. Depois, oito. | {lc} tarde; {kp}; H andar ~nove; H sentar ~oito; !aberto
+No inverno, {k} e {H} já dormiam no mesmo lugar. | {lc} noite; {kp}; H dormir ~dormiam; !distante
+Aí vieram os antigos companheiros de {H}. | {lc} noite; Capanga entrar ~vieram; H levantar ~companheiros; #grave ~companheiros; !aberto
+Sai da frente, falaram. | Capanga apontar H ~sai; :Capanga furioso; !medio Capanga
+{H} olhou para trás. | {lc} noite; {kp}; H assustar ~olhou; !aberto
+{Kc} {estava} com medo. De novo. | {lc} noite; {kp}; !aberto aproxima
+Dava para voltar a ser como antes. Era só um passo. | H parado; :H triste; !close H
+{H} deu o passo. E ficou na frente deles. | {lc} noite; {kp}; H andar ~passo; H cintura ~frente; :H determinado; !aberto debaixo
+Vão ter que passar por mim. | H bracoscruzados ~mim; :H determinado; !close H
+Demorou. Mas foram embora. | {lc} noite; Capanga sair ~embora; H parado; !aberto
+{H} já não tinha casa para voltar. | {lc} noite; H sentar; :H triste; !distante
+Virou para trás, sem saber onde ia dormir. | H procurar ~virou; !medio H
+E {k} {abriu} um espaço bem no meio. | {lc} noite; {kp}; H assustar ~espaço; H sentar ~meio; *coracoes ~meio; :H emocionado; !distante aproxima`,
+falta:c=>`{Ec}. | @cidade; M assustar; !distante
+No primeiro dia, as pessoas reclamaram. No segundo, brigaram na fila. | @cidade; M bravo ~reclamaram; M empurrar ~brigaram; !aberto
+No terceiro, cada um trancou o que tinha. | @cidade; +porta; #porta ~trancou; H parado; !aberto
+{H} só queria saber por quê. | H pensar ~saber; !close H aproxima
+Foi atrás da causa, rua por rua. | @cidade; H procurar ~causa; H andar ~rua; !aberto direita
+Saiu da cidade. Subiu o morro. | @campo; H andar ~subiu; !distante sobe
+Lá em cima, achou o problema. ${c.pdU}. | @campo; +${c.pdP}; H assustar ~problema; !aberto
+{H} empurrou. Ela nem mexeu. | +${c.pdP}; H empurrar ~empurrou; :H esforço; !medio H
+Voltou e pediu ajuda. | @cidade; H correr ~voltou; H chamar ~ajuda; M parado; !aberto
+Foram os mais fortes. Um de cada vez. | @campo; +${c.pdP}; Guarda empurrar ~fortes; Homem bracoscruzados ~vez; !aberto
+Cada um queria resolver sem os outros. | +${c.pdP}; Homem cintura; Guarda bracoscruzados; !medio Guarda
+A ${c.pd} não mexeu. | +${c.pdP}; Homem ofegante; Guarda ofegante ~mexeu; !aberto
+Todo mundo junto, falou {H}. Até quem acha que não ajuda. | H chamar ~junto; :H determinado; !close H debaixo
+Foi a Dona Rosa, de bengala. Foram as crianças. | @campo; Dona Rosa andar ~foi; M andar ~crianças; !aberto
+No três. | +${c.pdP}; M empurrar ~três; H empurrar ~três; :H esforço; !aberto
+A ${c.pd} rolou. | @campo; *tremor ~rolou; *poeira ~rolou; M assustar ~rolou; #grave ~rolou; !aberto mao
+E {k} voltou. | @cidade; ${c.pd==='pedra'?'*agua ~voltou':'*luzdivina ~voltou'}; M comemorar ~voltou; !distante
+Ninguém soube dizer quem empurrou mais. | @cidade; H ombros ~quem; M rir ~mais; !aberto`,
+achado:c=>`{Ec}. | {lc}; {kp}; H pegar; :H chocado; !distante aproxima
+Levou para casa e não contou para ninguém. | @quarto; {kp}; H furtivo ~levou; !aberto
+Era a melhor coisa que já tinha acontecido. | @quarto; {kp}; H pular ~melhor; :H feliz; !medio H
+Naquela noite, {k} ficou do lado da cama. | @quarto noite; +cama; {kp}; H sentar; !distante
+No segundo dia, {H} não quis sair. E se alguém pegasse? | @quarto; {kp}; H negar ~sair; :H medo; !medio H
+No terceiro, trancou a porta. No quarto, a janela. | @quarto; +janela; #porta ~trancou; H procurar ~janela; !aberto
+Os amigos chamaram. Depois, pararam de chamar. | @cidade; Bia chamar ~chamaram; Bia sair ~pararam; !aberto
+Uma noite, {H} ouviu alguém lá fora. | @quarto noite; +janela; H assustar ~ouviu; !close H aproxima
+Era um menino, com uma lanterna fraca. | {lc} noite; Menino procurar ~menino; *luzdivina ~lanterna; !distante
+Você viu {k}?, ele perguntou. | {lc} noite; Menino chamar H ~viu; :Menino triste; !medio Menino
+{H} disse que não. | {lc} noite; H negar ~não; :H envergonhado; !close H aproxima
+E fechou a porta. | @quarto noite; +porta; #porta ~fechou; H parado; !aberto
+{Kc} já não parecia tão bonit{ko}. | @quarto noite; {kp}; H sentar; :H triste; !distante aproxima
+Demorou uma hora para {H} abrir de novo. | @quarto noite; +porta; H andar ~abrir; #porta ~abrir; !aberto
+O menino ainda estava lá. | {lc} noite; Menino sentar; H assustar ~ainda; !aberto
+{H} entregou. Não soube o que dizer. | {lc} noite; {kp}; H vergonha ~entregou; Menino chorar ~dizer; !grupo
+O menino pensou um pouco. Um dia seu, um dia meu, falou. | Menino pensar ~pensou; Menino apontar H ~seu; :Menino feliz; !medio Menino
+Desde então, {k} troca de casa toda noite. | @cidade noite; {kp}; H andar; Menino acenar ~casa; !distante
+E {H} nunca mais trancou a porta. | @quarto manhã; +porta; Bia entrar ~porta; H rir ~nunca; !aberto`,
+novato:c=>`${c.ec?'{Ec}. | {lc}; H andar; M andar; !distante aproxima\n':''}Era o primeiro dia de {H}${c.ec?' no trabalho novo':''}. | {lc}; H entrar ~primeiro; !aberto
+Ninguém deu bom dia. | {lc}; Homem parado; Atendente parado; H acenar ~bom; !aberto
+{H} tentou ajudar. Derrubou tudo. | {lc}; H correr ~ajudar; H cair ~derrubou; *poeira ~derrubou; !aberto
+Tentou arrumar. Ficou pior. | {lc}; H facepalm ~pior; Homem bravo ~pior; !medio H
+Mais um erro e você vai embora, falou o chefe. | Homem apontar H ~erro; :Homem furioso; !medio Homem
+{H} ficou bem quieto. Quase não respirava. | H parado; :H medo; !close H aproxima
+Aí reparou em uma coisa. | H procurar ~reparou; !medio H
+Todo dia, na mesma hora, uma moça chorava no corredor. | {lc}; Atendente chorar ~chorava; H assustar ~moça; !distante
+Todo mundo passava. Ninguém parava. | {lc}; M andar ~passava; Atendente chorar; !aberto
+{H} parou. | {lc}; H andar ~parou; Atendente assustar ~parou; !medio H
+Não falou nada. Só sentou do lado. | {lc}; H sentar ~sentou; Atendente sentar; !distante aproxima
+O chefe viu. Era hora de trabalho. | {lc}; Homem entrar ~chefe; Homem cintura ~hora; !aberto
+Chamou {H} na frente de todo mundo. | {lc}; Homem chamar H ~chamou; M parado; :H medo; !aberto
+Você errou tudo desde que chegou, falou. | Homem apontar H ~errou; !close Homem
+E é o único que perguntou como a minha filha estava. | Homem chorar ~filha; :Homem emocionado; Atendente assustar ~filha; !grupo
+No outro dia, {H} entrou. | {lc} manhã; H entrar ~entrou; !distante
+E todo mundo deu bom dia. | {lc} manhã; M acenar ~bom; H comemorar ~dia; :H feliz; !aberto
+{H} ficou tão feliz que derrubou tudo de novo. | {lc}; H pular ~feliz; H cair ~derrubou; *poeira ~derrubou; M rir ~novo; !aberto`,
+costume:c=>`{Ec}. | {lc}; {kp}; H andar; !distante aproxima
+Ninguém tinha pedido. {H} achou que precisava. | {lc}; {kp}; H ombros ~pedido; H concordar ~precisava; !medio H
+No primeiro dia, deu tudo errado. | {lc}; H cair ~errado; #erro ~errado; !aberto
+No segundo, um pouco menos. | {lc}; {kp}; H levantar ~pouco; :H determinado; !medio H
+Quem passava achava graça. | {lc}; M rir ~graça; H parado; !aberto
+Por que você faz isso?, perguntou uma menina. | {lc}; Bia chamar H ~faz; !medio Bia
+{H} pensou. Era a primeira vez que perguntavam. | H pensar ~pensou; !close H aproxima
+Porque uma vez alguém fez por mim. | H apontar ~mim; :H emocionado; !close H
+A menina ficou olhando até o fim. | {lc}; Bia sentar; H andar; !distante
+No outro dia, voltou para ajudar. | {lc} manhã; Bia pular ~ajudar; H assustar ~voltou; !aberto
+Virou costume. Chuva ou sol. | {lc}; {kp}; H rir; Bia rir ~costume; !aberto direita
+Até a manhã em que {H} não apareceu. | {lc} manhã; Bia procurar ~apareceu; !distante
+A menina esperou. Depois, foi bater na porta. | @cidade; +porta; Bia andar ~foi; #toctoc ~bater; !aberto
+{H} estava sem força nem para levantar. | @quarto; +cama; H sentar; :H cansado; !medio H
+Hoje não vai dar, falou. | H negar ~dar; :H triste; !close H
+A menina olhou para a rua. Tinha gente esperando. | @cidade; M parado; Bia parado; !distante
+Então hoje é com a gente. | Bia chamar ~gente; :Bia determinado; !close Bia aproxima
+E fizeram. Tudo errado, igual ao primeiro dia. | {lc}; Bia cair ~errado; M empurrar ~fizeram; !aberto
+{H} viu tudo pela janela. | @quarto; +janela; H levantar ~viu; H chorar ~janela; :H emocionado; !medio H aproxima
+Ninguém precisou pedir. | {lc}; {kp}; M acenar; Bia acenar; *luzdivina; !distante afasta`});
+Object.assign(TIT3,{construir:'Quem segurou do outro lado',medo:'Vinte passos',ensinar:'Agora, a sua',preso:'Três luzes',salvar:'E vi você ficar',ciume:'Meio quieto',devolver:'Mais um prato',tentar:'Pode errar',parou:'Mais alto',amizade:'Dez passos',falta:'No três',costume:'Ninguém tinha pedido',achado:'Um dia seu, um dia meu',novato:'Primeiro dia'});
+Object.assign(ELE3,{Socorrista:'homem com capacete vermelho e camisa laranja',Pai:'homem com bigode e camisa azul',Capanga:'lobo'});
+// corta um pedaço nominal: "um foguete no quintal" → "um foguete"
+const nomeN=s=>{const w=String(s||'').trim().split(/\s+/),o=[];for(const x of w){const a=sa(x).replace(/[^a-z-]/g,'');if(o.length>1&&/^(no|na|nos|nas|em|num|numa|para|pra|que|e|com|por|pelo|pela|quando|mas|ate|sem|ao|aos|as|dentro|perto|do|da|dos|das)$/.test(a)&&!(/^(do|da|de|dos|das)$/.test(a)&&o.length===2&&w.length>o.length+1))break;o.push(x.replace(/[.,!?;:]/g,''));if(/[.,!?;:]$/.test(x)||o.length>4)break}return o.join(' ').toLowerCase()};
+const defN=n=>n.replace(/^um /,'o ').replace(/^uma /,'a ').replace(/^uns /,'os ').replace(/^umas /,'as ').replace(/^(seu|meu) /,'o ').replace(/^(sua|minha) /,'a ');
+const limpaPed=txt=>String(txt||'').replace(/[“”"]/g,'').replace(/\s+/g,' ').trim().replace(/^(?:por favor,?\s*)?(?:(?:eu )?(?:quero|queria|gostaria de)\s+)?(?:(?:crie|cria|criar|gere|gera|gerar|fa[cç]a|faz|fazer|conte|conta|escreva|invente|monte|me d[aá])\s+)?(?:(?:um |uma |o |a )?(?:hist[oó]ria|v[ií]deo|anima[cç][aã]o|curta|filme|epis[oó]dio|conto|roteiro|desenho)[^,.:]{0,30}?\s*(?:sobre|em que|onde|que fala (?:de|sobre)|que conta|de|com|:)\s+)?/i,'').replace(/[,.]?\s*(?:com |e )?(?:um )?final (?:feliz|triste|com reviravolta|surpreendente).*$/i,'').replace(/[,.]?\s*(?:de|com) \d+ minutos?.*$/i,'').replace(/[.!]+$/,'').trim();
+// tipo de acontecimento do pedido
+function leFato(S){const e=limpaPed(S.txt),t=sa(e),m=(r)=>e.match(r),V=(o,k)=>({k:o,n:k});let q;
+ if(q=m(/\b(?:constr[oó]\w*|constru\w*|mont(?:a|am|ou|aram)|invent(?:a|am|ou|aram)|fabric(?:a|am|ou))\s+((?:um|uma|o|a|seu|sua|uns|umas)\s+.+)$/i))return V('construir',q[1]);
+ if(q=m(/\b(?:medo|pavor|p[aâ]nico) (d[eoa]s?) (.+)$/i))return V('medo',/^d[oa]s?$/i.test(q[1])?q[1].slice(1)+' '+q[2]:/(ar|er|ir)$/.test(q[2].split(' ')[0])?q[2]:(FEMX(q[2].split(' ')[0])?'a':'o')+(/s$/.test(q[2].split(' ')[0])?'s ':' ')+q[2]);
+ if(/\b(fazer|ter|arrumar|encontrar) (um |uma |novos |mais )?amig/.test(t)||/\b(nao tem|sem) (nenhum )?amig/.test(t))return V('novato');
+ if(/\b(ensin(a|ou|am|ava)|aprend(e|eu|em|er) (a|com))\b/.test(t))return V('ensinar');
+ if(/\b(preso|presa|presos|presas|perdid[oa]s? (n[oa]|em)|naufrag\w*|isolad[oa])\b/.test(t))return V('preso');
+ if(/\bciume/.test(t)||/\b(irmao|irma|bebe) (mais nov|recem|menor)/.test(t))return V('ciume');
+ if(q=m(/\b(?:devolv\w+)\s+((?:o|a|os|as|um|uma|tudo)\b.*)$/i))return V('devolver',q[1]);if(/\barrepend/.test(t))return V('devolver','o dinheiro');
+ if(/\b(quebr(ou|a)|machuc(ou|a)|torceu|operou|perdeu) (a|o|as|os) (perna|braco|pe|mao|joelho|visao|voz|audicao)/.test(t)||/\b(doente|cadeira de rodas|fica(ou)? ceg[oa]|aciden)/.test(t))return V('parou');
+ if(q=m(/\b(?:vir(?:ou|a|am|aram)|torn(?:ou|a)-se|fica(?:m)?|ficou|[eé]) amig[oa]s? (d[eoa]s?|com) (.+)$/i))return V('amizade',/^d[oa]s/i.test(q[1])?q[1].slice(1)+' '+q[2]:/^d[oa]$/i.test(q[1])?q[1].slice(1)+' '+q[2]:q[2]);
+ if(q=m(/\b(?:fica|ficou|est[aá]|estava|acorda|acordou)?\s*sem (?:nenhuma? )?(\S+)/i))if(/\b(cidade|vila|bairro|aldeia|reino|escola|mundo|rua|pais)\b/.test(t)&&/^(agua|luz|energia|internet|sinal|eletricidade)$/.test(sa(q[1]).replace(/\W/g,'')))return V('falta',(FEMX(q[1].toLowerCase())?'a ':'o ')+q[1]);
+ if(/\b(salv(a|ou|am|ar|ando)|resgat|socorr|protege|defende)/.test(t))return V('salvar',(m(/\b(?:salv\w+|resgat\w+|socorr\w+|proteg\w+)\s+(.+)$/i)||[])[1]);
+ if(/\b(nunca|nao (sab|conseg|pod|gost)|ainda nao)/.test(t))return V('tentar');
+ if(q=m(/\b(?:vir(?:a|ou|ar)|se torn(?:a|ou)|quer(?:ia)? (?:ser|virar)|sonha(?:va)? (?:em )?ser)\s+(.+)$/i))return{k:'treino',q:'ser '+q[1].replace(/^(um|uma) /i,'')};
+ if(q=m(/\b(?:quer(?:ia)?|sonha(?:va)? em)\s+([a-zà-ÿ]+(?:ar|er|ir)\b.*)$/i))return{k:'treino',q:q[1]};
+ if(q=m(/\b(?:descobr|encontr|ach|pesc|captur|v)(?:e|a|ou|iu|eu|am|em|aram)\s+((?:um|uma)\s+.+)$/i))return V(/\b(cidade|porta|passagem|caverna|tunel|floresta|ilha|monstro|dragao|sereia|alien\w*|dinossauro|bicho|criatura|planeta|mundo|vila|segredo|fantasma|baleia)\b/.test(sa(nomeN(q[1])))?'segredo':'achado',q[1]);
+ return null}
+// substitui a escolha antiga: primeiro o fato pedido, depois o tipo de personagem, por fim o costume
+TS.segredo=(f=>c=>f(c).replace('Ninguém acreditou.','Todo mundo riu.').replace('~acreditou','~riu').replace('M rir ~ninguém','M rir ~riu'))(TS.segredo);
+TS.pegadas=(f=>c=>c.rua?f(c).replace('naquela casa','naquele lugar').replace('A porta fechou devagar','O portão fechou devagar').replace('O chão era só poeira','O chão era só terra').replace('subiram a escada','foram mais para o fundo').replace(/~subiram/g,'~foram').replace('~portas','~caminho').replace('As pegadas subiram junto','As pegadas foram junto').replace('No andar de cima, uma porta','Mais na frente, um portão').replace('abriu sozinha','abriu sozinho').replace('A sala tinha três portas. Antes, era uma.','O caminho se dividia em três. Antes, era um só.'):f(c))(TS.pegadas);
+const RMEDO=/terror|medo|assombr|horror|sombri|fantasm|assustador|cemiterio/,vago=S=>{const e=limpaPed(S.txt);return!RDUVIDA.test(sa(S.txt))&&!/\bque\b/i.test(e)&&e.split(' ').length<10&&(S.her||S.nome||S.lugar)&&!leFato(S)&&(RCRIA.test(sa(S.txt))||!leTema(S.txt,S)&&S.g&&GPAL.some(x=>x[1].test(sa(S.txt))))};
+const trama3a=trama3;trama3=function(S){if(S.cid||S.dom)return null;const t=sa(S.txt||''),f=S.fato=S.eu?null:leFato(S);const S1={...S,obj:null,objL:null,det:null,alvo:S.alvo==='duo'?null:S.alvo};if(S.vil?.mau){const a=trama3a(S1);if(a)return a}
+ if(/\babandonad/.test(t)&&S.her){const a=trama3a(S1);if(a)return a}
+ if(/\b(brig|discut|disput)/.test(t)&&!S.vil&&/(^|\s)[A-ZÀ-Ý][a-zà-ÿ]+ e [A-ZÀ-Ý]/.test(S.txt))return{k:'fita'};
+ if(f){if(f.k==='treino')S.quer=S.quer||f.q;if(f.k!=='ensinar'||/\b(net|filh|alun|irma|crianca|amig|menin)/.test(t.replace(sa(S.her?.w||''),'')))return{k:f.k}}
+ const a=trama3a(S1);if(a&&!(a.k==='aolado'&&!/^(fala|ouve|escuta|ve |enxerga|conversa|consegue|le |voa|sente|some|fica invis|solta|controla)/.test(sa(S.dote||'')))&&!(a.k==='pegadas'&&S.her&&!RMEDO.test(t))&&!(a.k==='segredo'&&!S.her)&&!(a.k==='desenho'&&!/esquec|trabalh|tempo|ausent|brig|longe|ocupad|celular/.test(t)))return a;
+ const e=limpaPed(S.txt);if(S.her&&ROT4.test(sa(e))||/^(dois|duas|tr[eê]s|quatro)\s/i.test(e)&&ROT4.test(sa(e)))return{k:'costume'};
+ if(vago(S)&&!S.vil&&S.alvo!=='duo'){if(RMEDO.test(t))return{k:'pegadas'};if(S.her&&S.lugar)return{k:'novato'};return{k:'atalho'}}return null};
+// ofícios e gestos repetidos: só estes cabem na trama "costume"
+const ROT4=/\b(entreg|cuid|cozinh|varr|limp|lev|consert|plant|cant|toc|pint|cont|distribu|aliment|da comida|vend|ajud|recolh|costur|faz (pao|bolo|comida|brinquedo)|le |leem|visit|rega|acend|desenh|danc|escrev)\w*/;
+// frase do pedido pronta para o narrador
+const fraseE=S=>{let e=limpaPed(S.txt).split(/[.!?;\n]/)[0].trim().replace(/^((?:um|uma|o|a|dois|duas|três|os|as|[A-ZÀ-Ý][a-zà-ÿ]+)\b[^,]{0,46}?)\s+que\s+(?=[a-zà-ÿ])/i,'$1 ');
+ const w=S.her?.w;if(w){const m=e.match(new RegExp('^((?:um|uma|o|a)\\s+'+w.replace(/[^\wà-ÿ-]/gi,'')+')\\s+(.+)$','i'));if(m){if(/^com (medo|ci[uú]me|vontade|saudade)/i.test(m[2]))e=m[1]+' tinha '+m[2].slice(4);else if(/^(pres|perdid|isolad|sozinh|escondid|abandonad)[oa]\b|^(no|na|em|num|numa|dentro)\b/i.test(m[2])&&!/\s(\S+(ou|eu|iu)|vai|quer|tem|precisa|tenta|encontra|descobre)\s/i.test(m[2]))e=m[1]+' estava '+m[2]}}
+ e=e.replace(/\s+(?:estão |estavam )?perdid[oa]s (?=n[oa]s? |em |num)/i,' se perderam ').replace(/\bmarte\b/g,'Marte');return e?e[0].toUpperCase()+e.slice(1):''};
+const LUG4=S=>{const t=sa(S.txt||'');return{construir:'campo',medo:/escuro|noite|monstro/.test(t)?'quarto':/altura/.test(t)?'montanha':/agua|mar\b/.test(t)?'praia':'floresta',ensinar:/cozinh|pao|bolo|receita|comida/.test(t)?'cozinha':'praça',preso:'floresta',salvar:'cidade',ciume:'sala',devolver:'cidade',tentar:'escola',parou:/danc|bailar|cant|music|ator|atriz/.test(t)?'palco':'praça',amizade:'campo',costume:'cidade'}};
+// a coisa principal: como falar dela e como mostrar
+const coisaN=(c,kk,el,H,ok)=>{const w=kk.replace(/^(o|a|os|as)\s+/i,''),w1=w.split(' ')[0];c.um=ok&&/^[oa]\s/i.test(kk)&&!/s$/.test(w1)&&!/^(cidade|vila|mundo|planeta|escola|povo|familia|turma|onibus)$/.test(sa(w1));const f=/^as?\s/i.test(kk)||!/^os?\s/i.test(kk)&&FEMX(w1),pl=/s$/.test(w1)&&!/(onibus|lapis|oculos)$/.test(sa(w1)),ag=/^(agua)$/.test(sa(w1));c.pd=ag?'pedra':'árvore';c.pdP=ag?'pedra':'árvore';c.pdU=ag?'Uma pedra fechava a passagem da água':'Uma árvore caída em cima dos fios';
+ let kp='';if(ok){const sg=pl?w1.replace(/ões$/,'ão').replace(/ns$/,'m').replace(/([rz])es$/,'$1').replace(/s$/,''):w1;let b=null;try{b=descreve(sg).bicho||papelDe(sa(sg))}catch{}if(b&&!/^(tudo|dinheiro|escuro|mar|lua|estrela|sol)$/.test(sa(sg))){const N=cap2(sg);if(N!==H){el[N]=pl?sg:w;kp=N+' parado'}}else kp=pecaX(sg)||(/estrela|ceu/.test(sa(sg))?'*estrelas':/fogo/.test(sa(sg))?'*fogo':/chuva/.test(sa(sg))?'*agua':'')}
+ return{kp,estava:pl?'estavam':'estava',abriu:pl?'abriram':'abriu',Kc:cap2(kk),dk:/^(o|a|os|as)\s/i.test(kk)?'d'+kk[0].toLowerCase()+kk.slice(1):'de '+kk,ko:(f?'a':'o')+(pl?'s':'')}};
+// "Dois amigos…": cada um ganha nome; "Uma menina…": diz como ela se chama
+const apresenta=(tx,S,H,fem,el,E)=>{const t=S.txt||'',i=tx.indexOf('\n');if(i<0||tx.slice(0,i).split('|')[0].includes('{H}')||/^(fita|atalho)$/.test(S.tr3||'')||sa(tx.split('|')[0]).includes(sa(H))||sa(E).includes(sa(H)))return tx;const du=/^(dois|duas)\s/i.test(E);let l;if(du){const f=/^duas/i.test(E),N=(f?['Malu','Sofia']:['Caio','Beto']).find(n=>n!==H);el[N]=f?'menina com cabelo preto e camisa amarela':'menino com cabelo preto e camisa amarela';l=`Um${f?'a':''} se chamava {H}. ${f?'A outra':'O outro'}, ${N}. | H acenar; ${N} acenar; !grupo`;tx=tx.split('\n').map(z=>{const m=/!(aberto|distante)/.test(z)&&z.match(/[|;] *H ([a-zç]+)( ~[^;|]+)?(?=;)/);return m&&!z.includes(N+' ')?z.replace(m[0],m[0]+'; '+N+' '+m[1]+(m[2]||'')):z}).join('\n');return tx.slice(0,tx.indexOf('\n')+1)+l+tx.slice(tx.indexOf('\n'))}else if(S.her&&S.ali&&!sa(H).includes(sa(S.ali.w))&&!/^(ensinar|desenho|sala|ciume)$/.test(S.tr3||'')&&!(S.fato?.n&&sa(S.fato.n).includes(sa(S.ali.w)))){const A=cap2(S.ali.w.toLowerCase());el[A]=S.ali.f;l=`${S.ali.fem?'A':'O'} ${S.ali.w.toLowerCase()} não saía de perto {dele}. | ${A} andar ~perto; H acenar; !grupo`}else if(S.her&&/^(menin|garot|jovem|crianc|homem|mulher|rapaz|moc|velh|senhor)/.test(sa(S.her.w)))l=`O nome del${fem?'a':'e'} é {H}. | H acenar; !medio H`;else return tx;return tx.slice(0,i+1)+l+tx.slice(i)};
+const cabeP=S=>S.cid||S.dom||REFS.length>0||S.alvo==='duo'||!RDUVIDA.test(sa(S.txt))&&(vago(S)||(!S.eu||S.vil)&&!!trama3({...S}));
+const RDUVIDA=/^(expli[cq]|como (funciona|se|fazer)|o que [eé]|por ?que|qual|quem (foi|[eé])|me ensin)/i;
+const naoSei=(txt,m)=>({t:(m||'Sem IA, eu só sei montar alguns tipos de história, e esse pedido não cabe em nenhum deles. Prefiro avisar a inventar outra coisa.')+'\n**Como fazer essa história:** ligue a IA grátis, ou copie o pedido para qualquer IA (ChatGPT, Gemini, Claude) e cole a resposta aqui.',ac:'ombros',s:[{r:'✨ Ligar IA grátis',f:'ligaia'},{r:'Copiar pedido para outra IA',f:'ianarr'},{r:'Criar mesmo assim',f:'forca'}]});
+// ---- "Nesta cidade…": a regra é o assunto, sem recheio ----
+demos=()=>Array.from({length:8},()=>[]);
+const TCID={
+placa:c=>`${c.ab} | @cidade; M andar; !distante
+${c.mais}A regra é tão velha que ninguém lembra quem fez. | @praça; +placa; H ler ~regra; !aberto
+Meu nome é {H}. Eu perguntei por quê. | H acenar ~nome; H chamar ~perguntei; !medio H
+A minha mãe fechou a cortina e mudou de assunto. | @sala; +janela; Mãe negar ~mudou; H ombros ~assunto; !aberto
+Todo mundo obedece. Até a polícia. | @cidade; M marchar ~obedece; !aberto
+Só que, um dia, eu vi a Dona Rosa. | @praça tarde; Dona Rosa andar ~vi; H assustar ~vi; !aberto
+A pessoa mais velha da cidade. Sozinha, quebrando a regra. | ${c.ato('Dona Rosa')}; H agachar; !medio Dona Rosa aproxima
+Eu esperei acontecer uma coisa horrível. | :H apavorado; H frio ~horrível; !close H
+Não aconteceu nada. | Dona Rosa parado; #grilosilencio; !distante
+Ela me viu e colocou o dedo na boca. | Dona Rosa silencio ~dedo; H assustar ~viu; !medio Dona Rosa
+No outro dia, eu perguntei. | @sala; Dona Rosa sentar; H chamar Dona Rosa ~perguntei; !aberto
+Fui eu que fiz a regra, ela falou. | :Dona Rosa triste; !close Dona Rosa aproxima
+Eu perdi uma pessoa por causa disso. Faz quarenta anos. | Dona Rosa chorar ~perdi; :H chocado; !medio Dona Rosa
+Eu só não queria que mais ninguém passasse por isso. | Dona Rosa rezar ~ninguém; !close Dona Rosa
+E, uma vez por ano, a senhora quebra a regra. | H apontar Dona Rosa ~quebra; !medio H
+Para lembrar como era, ela falou. | Dona Rosa concordar ~lembrar; :Dona Rosa emocionado; !close Dona Rosa
+Eu não contei para ninguém. | @quarto noite; H sentar; :H triste; !distante
+Mas, na vez seguinte, eu fui junto. | @praça; H andar ~fui; Dona Rosa assustar ~junto; !aberto
+Depois, a minha mãe. Depois, a rua inteira. | @praça; Mãe andar ~mãe; M entrar ~rua; !distante
+A placa ainda está lá. | @praça; +placa; H parado; !medio H
+Só que alguém escreveu embaixo: sozinho, não. | +placa; H rir ~sozinho; Dona Rosa rir ~não; *coracoes ~não; !aberto aproxima`,
+portas:c=>`${c.ab} | @cidade; M andar; !distante
+${c.mais}Quem é de fora estranha. Quem é daqui nem comenta. | @cidade; Viajante assustar ~estranha; M ombros ~comenta; !aberto
+Meu nome é {H}. Eu comentei. | H acenar ~nome; H chamar ~comentei; !medio H
+Na escola, mandaram mudar de assunto. | @escola; Professora negar ~mudar; H sentar; !aberto
+Em casa, a minha avó parou de lavar a louça. | @cozinha; Vó parado; H assustar ~parou; !aberto
+Nem sempre foi assim, ela falou. | :Vó triste; !close Vó aproxima
+Antes, a gente reparava uns nos outros. | @cidade; M acenar ~reparava; !aberto
+Depois, cada um fechou a sua porta. E começou. | @cidade noite; +porta; #porta ~fechou; !distante
+Eu não sabia se era verdade. Mas quis testar. | H pensar ~verdade; H concordar ~testar; :H determinado; !medio H
+Bati na porta do vizinho que ninguém conhece. | @cidade; +porta; H chamar ~bati; #toctoc ~bati; !aberto
+Ele demorou para abrir. | +porta; #porta ~abrir; Vizinho entrar ~abrir; H parado; !aberto
+Fazia anos que ninguém batia. | Vizinho chorar ~anos; :Vizinho emocionado; !close Vizinho
+No outro dia, a gente bateu em outra porta. Os dois. | @cidade; +porta; H chamar ~bateu; Vizinho chamar ~dois; !aberto
+Depois, éramos sete. Depois, a rua inteira. | @cidade; M andar ~sete; H andar; !distante
+Naquela semana, alguma coisa mudou. | @cidade manhã; *luzdivina ~mudou; M assustar ~mudou; !aberto
+Não acabou. Só ficou menor. | @praça; H ombros ~acabou; H rir ~menor; !medio H
+A minha avó diz que ainda falta muita porta. | @cozinha; Vó apontar ~porta; Vó rir; !medio Vó
+Amanhã, eu bato na sua. | @cidade; H apontar ~sua; :H feliz; !close H aproxima`};
+Object.assign(ELE3,{Viajante:'homem com chapéu e mala'});
+const tramaNovaA=tramaNova;tramaNova=function(S,R,c,el){
+ if(S.t||S.iv||S.vil||S.falta||R.tipo==='tem')return tramaNovaA(S,R,c,el);const proib=/^(e |é )?(proibid|ninguem pode|nao (se )?pode|quem)\b/.test(sa(S.R||''))||R.tipo==='proibido';
+ if(['proibido','quem'].includes(R.tipo)&&/^quem\b/.test(sa(S.R||''))){S.tr='juntos';const z=tramaNovaA(S,R,c,el);if(z){z.serio=1;return z}}
+ const k=S.tr=proib?'placa':'portas',ab=`${cap2('nest'+(/^(vila|cidade|escola|rua|ilha|aldeia)$/.test(S.onde)?'a':'e'))} ${S.onde||'cidade'}, ${String(S.R).replace(/[.!]+$/,'')}.`,mais=(S.mais||[]).map(m=>`${cap2(String(m).replace(/[.!]+$/,''))}. | @cidade; H assustar; M assustar; !aberto\n`).join('');
+ const g=proib&&R.v?X=>act(X,R):X=>`${X} andar`;for(const n of['Mãe','Professora','Vizinho','Viajante'])if(TCID[k].toString().includes(n))el[n]=ELE3[n];
+ return{tx:TCID[k]({ab,mais,ato:g}),tit:cap2(String(S.R).replace(/[.!]+$/,'')).slice(0,60),extra:[],v:'a cidade',ov:'a',k}};
+const planejaB=planeja;planeja=function(S){const p=planejaB(S);if(S.cid)p.serio=1;return p};
+// "Dois amigos…": o primeiro ganha nome próprio, e a frase não trata o par como uma pessoa só
+const lePedido4=lePedido;lePedido=function(txt){txt=txt.replace(/^\s*(?:eu\s+)?perdi (?:o )?(?:meu|minha)\s+/i,m=>'Um menino perdeu '+(/minha/i.test(m)?'a ':'o '));const S=lePedido4(txt);if(/^(dois|duas|tres|quatro)$/.test(sa(S.nome||'')))S.nome=null;if(S.her&&/^(duelo|luta|briga|corrida|viagem|guerra|batalha)$/.test(sa(S.her.w)))S.her=null;const t0=limpaPed(txt),pr=t0.match(/^(dois|duas) ((?:amig|irm|menin|crian|prim|vizinh|g[eê]me|garot)[a-zà-ÿ]*s)\b/i);if(pr&&!S.cid&&!S.her)S.her={f:pr[2],w:pr[2],fem:/duas/i.test(pr[1])};
+ if(S.vil&&!S.her&&!S.cid&&!S.dom&&new RegExp('^(um|uma|o|a) '+sa(S.vil.w)+'\\b').test(sa(t0))&&!/\b(atac|persegu|destro|invad|roub|assust|aterroriz|ameac)/.test(sa(t0))){S.her=S.vil;S.vil=null}
+ {const sm=t0.match(/^(o|a|os|as)\s+(\S+(?:\s+d[aeo]s?\s+\S+)?)\s+(?:sumi|desaparece)(?:u|ram)\b/i);if(sm&&!S.cid){S.x=[sm[1].toLowerCase(),sm[2].toLowerCase()];S.alvo='busca';delete S.xi}}
+ if(S.her&&/^(amig|irm|menin|crianc|prim|vizinh|gemeo|gemea|garot)\w*s$/.test(sa(S.her.w))&&!S.nome&&!/\b(brig|discut|disput)/.test(sa(txt))){const f=/as$/.test(sa(S.her.w))&&!/crianc/.test(sa(S.her.w));S.her={f:f?'menina':'menino',w:f?'menina':'menino',fem:f}}return S};
+// sem IA, um pedido que não cabe em nenhuma trama é avisado, em vez de virar outra história
+let FORCA=false,NOCHAT=false;
+const criaEnredo4=criaEnredo;criaEnredo=function(S){if(NOCHAT&&!FORCA&&!S.seed&&!cabeP(S))throw Object.assign(Error('nao cabe'),{naoCabe:1});return criaEnredo4(S)};
+const respEnredo4=respEnredo;respEnredo=function(S,p,ini){const r=respEnredo4(S,p,ini);r.t=r.t.replace(' Parei aqui para não repetir ideias; use **Continuar em outra parte** para seguir.',' Parei aqui para não encher o vídeo com outro assunto. Para um vídeo mais longo sobre a mesma ideia, use a IA.');r.t+='\n'+(iaOk()?'Escrita pelo criador do app, **sem a IA**.':'Escrita pelo criador do app. Com a **IA grátis** ligada, cada pedido ganha uma história escrita do zero.');if(p.serio)r.s=r.s.filter(x=>!(x.e&&(x.e.fim||x.e.tr)));return r};
+// nas tramas antigas, saem todas as linhas do objeto e da marca que ninguém pediu
+const semBugi4=semBugiganga;semBugiganga=function(p,S){if(p.nova||!['duo','dote'].includes(S.trama))return semBugi4(p,S);const O=OBJ[S.obj_],D=DET[S.det_],rx=[];for(const o of[O,D])for(const v of Object.values(o||{}))if(typeof v==='string')for(const l of v.split('\n')){const f=l.split('|')[0].replace(/\[[^\]]*\]?/g,'§').replace(/\{[^}]*\}/g,'§').trim();if(f.replace(/§/g,'').length>8)rx.push(new RegExp('^\\W*'+sa(f).replace(/[.*+?^${}()|\\]/g,'\\$&').replace(/§/g,'.*')+'\\W*$'))}const f=p.tx.split('\n').filter(l=>l.startsWith('###')||!rx.some(r=>r.test(sa(l.split('|')[0]).trim())));return semBugi4({...p,tx:f.join('\n')},S)};
 
 // ===== IA GRÁTIS LIGADA (opcional): a pessoa usa a própria chave do Google AI Studio =====
 const GEM='https://generativelanguage.googleapis.com/v1beta/',GEMP=['gemini-3.8-flash','gemini-4-hydrogen','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite'];
@@ -5429,20 +5798,20 @@ async function gemini(sis,ped,k=IA.k,img){let ult='';const ms=[...new Set([IA.m,
 const sisIA=()=>`Você é roteirista e diretor de curtas animados em português do Brasil, para todas as idades. Escreve histórias que prendem porque a pessoa quer saber o que acontece com alguém, não porque a cena é esquisita. Nunca usa personagens de marcas ou obras existentes.
 
 Como a história funciona:
-0. O pedido é a ideia central. Ela causa o problema e também leva à solução. Se dá para trocar a ideia por outra sem mudar a história, reescreva. Não copie as palavras do pedido.
-1. Use tudo o que a pessoa citou: personagens, aparência, lugar, tom, final e o que disse para evitar.
+0. O PEDIDO MANDA. Conte exatamente a história que a pessoa pediu: os mesmos personagens, a mesma ação, o mesmo lugar, a mesma ordem e o mesmo final, se ela deu um. Já nas três primeiras frases quem ouve precisa reconhecer o pedido. Você só preenche o que ela não disse. É proibido trocar a ideia por outra, mudar quem é o herói ou transformar o pedido em pano de fundo de outra história.
+1. Use tudo o que a pessoa citou e respeite o que ela pediu para evitar. Se o pedido é curto, desenvolva a própria situação dele: o que levou a ela, o que dá errado nela e como ela termina.
 2. O herói quer uma coisa concreta e tem uma falha ou um medo que atrapalha. Alguém ou alguma coisa impede. Mostre o que ele perde se falhar.
 3. Cada frase é consequência da anterior: ligue por "por isso" ou "mas", nunca por "e depois". Corte o que puder sair sem fazer falta.
 4. Comece no meio do problema. Primeira tentativa falha por causa da falha do herói. No pior momento, ele percebe algo que já estava na história e muda. A saída vem dessa mudança, nunca de sorte, objeto mágico ou poder que apareceu na hora.
 5. O antagonista tem um motivo que faz sentido para ele.
 6. Mostre em vez de explicar: "ele deixou o prato pronto e não sentou" em vez de "ele estava triste". Só escreva o que dá para ver ou ouvir.
 7. O final muda o sentido de algo que já vimos. Pode ser simples e quieto. Não explique a moral.
-8. PROIBIDO: piada sem sentido, objeto aleatório com função mágica, comida ou bicho inusitado só para ser engraçado, marca estranha no corpo, animal falante que ninguém pediu, enigma sem resposta, "era tudo um sonho". Objeto só aparece se a história precisar dele de verdade. Humor só quando nasce da situação ou se a pessoa pediu comédia.
+8. PROIBIDO: piada sem sentido, objeto aleatório com função mágica, comida ou bicho inusitado só para ser engraçado, marca estranha no corpo, animal falante que ninguém pediu, enigma sem resposta, "era tudo um sonho". Também não use frases prontas que servem para qualquer história, como turistas, vizinhos ou moradores que "não acreditam", "acham que é brincadeira" ou "ninguém acreditou", nem prefeito, padeiro ou jornal comentando o caso. Multidão e cidade só entram se o pedido falar delas. Objeto só aparece se a história precisar dele de verdade. Humor só quando nasce da situação ou se a pessoa pediu comédia.
 9. Tom conforme o pedido: drama é contido, terror cresce devagar, ação tem plano e custo, comédia tem lógica.
-10. Antes de responder, revise em silêncio: tudo tem causa? alguém se importaria com este personagem? há contradição de lugar, hora ou roupa? alguma frase sobra?
+10. Antes de responder, revise em silêncio: isto é mesmo o que a pessoa pediu, do começo ao fim? tudo tem causa? alguém se importaria com este personagem? há contradição de lugar, hora ou roupa? alguma frase sobra?
 
 Como a cena funciona:
-- Grupo não é personagem. "Todo mundo", "a cidade", "a turma", "os soldados" são várias pessoas: use M para a multidão ("M correr ~todos") e escreva a palavra no plural na frase. O programa coloca a quantidade certa de figurantes. Nunca crie ELENCO para grupo.
+- Se o pedido tiver um grupo, grupo não é personagem. "Todo mundo", "a cidade", "a turma", "os soldados" são várias pessoas: use M para a multidão ("M correr ~todos") e escreva a palavra no plural na frase. O programa coloca a quantidade certa de figurantes. Nunca crie ELENCO para grupo.
 - Ao chegar em um lugar novo, a primeira frase mostra o lugar inteiro (!distante ou !aberto). Depois aproxime: !grupo na conversa, !close na emoção, !detalhe em algo pequeno.
 - Toda pessoa, objeto, clima e lugar citado na frase precisa aparecer nas direções dessa frase.
 - Quem ouve também reage: dê expressão ou gesto para os dois lados da conversa.
@@ -5471,16 +5840,20 @@ Em cena de ação, use as ações de parkour e luta (saltarobstaculo com +muro o
 Interação com o cenário (o objeto reage e o estrago continua nas cenas seguintes): Nome ${Object.keys(FIS).join('|')} objeto Alvo ~palavra. Também: Nome rajada|cuspirfogo|golpear objeto, e *fogo objeto, *gelo objeto, *raio objeto, *tornado, *explosao objeto, *cura objeto (conserta). Exemplos: H quebrar caixa ~quebrei; V lancarpeca barril H ~jogou; H pegarpeca bola ~peguei; *fogo árvore ~fogo. Use quando a história precisar
 -  → ninguém em cena, só o objeto
 Ações: ${Object.keys(ACOES).join(', ')}
+(carregar é juntar energia para um poder, não é levar um objeto)
 Descrição de aparência: tipo (${Object.keys(MODELOS).slice(0,60).join(', ')}) mais cor, cabelo, roupa, chapéu, óculos, capa, cicatriz, cachecol, medalha, luva.
 
-Exemplo:
-A cidade inteira parou para olhar. | @praça; M apontar H ~olhar; :H medo; !distante aproxima
-Ela quis correr. Ficou. | H parado; :H determinado; !close H
-Você não precisa fazer isso, falou o pai. | Pai negar ~precisa; :Pai triste; !grupo`;
-function leIA(r){const x=r.replace(/```\w*/g,''),pg=k=>(x.match(new RegExp('^\\s*\\**'+k+'\\**\\s*:\\s*(.+)$','im'))||[])[1]?.replace(/\*\*/g,'').trim(),el={},h=pg('HER[ÓO]I')||'';for(const m of x.matchAll(/^\s*\**ELENCO\**\s*:\s*(.+?)\s*=\s*(.+)$/gim))el[m[1].trim()]=m[2].trim();const corpo=x.split(/^\s*-{3,}\s*$/m).pop().split('\n').filter(l=>l.trim()&&!/^\s*\**(T[IÍ]TULO|HER[ÓO]I|ELENCO|PLANTADO)\b/i.test(l)&&(/\|/.test(l)||/[.!?…]\s*$/.test(l))).join('\n');if(frasesN(corpo).length<3)throw Error('A IA respondeu em um formato que não consegui ler.');const[n,d]=h.split('=').map(z=>z?.trim());return{tx:corpo,tit:pg('T[IÍ]TULO'),pl:pg('PLANTADO'),el,H:n&&n!=='H'?n.slice(0,18):null,hd:d||''}}
-function poeIA(o,S,ini){criaNarrado(o.tx,{min:1,estilo:S.est||undefined,titulo:o.tit||'História',elenco:o.el,heroi:o.H||undefined,modeloH:/menina|mulher|garota|\ba\b/.test(sa(o.hd))?'Menina':'Menino',descH:o.hd,formato:S.vert===false?'16:9':'9:16'});P.alvoMin=S.min;P.pedidoIA=S.txt;refsDepois(S);mudou();const r=respN(`${ini} **${P.titulo}**.`,[...(o.pl?['**O que volta na história:** '+o.pl.replace(/\.$/,'')+'.']:[]),...(o.conf?[textoConf(o.conf)]:[]),...(o.cor?['A primeira versão fugiu do pedido, então a IA reescreveu.'+(o.conf?'':' Não consegui conferir a versão nova.')]:[]),`Duração: ${fmtD(durTotal(P))}.`]);r.s=[...r.s.filter(x=>x.f==='voznarr'),'Deixe o final mais surpreendente','Deixe mais emocionante',...r.s.filter(x=>x.f!=='voznarr')];return r}
-const semCliche=txt=>{const us=(PREF.usIA||[]).slice(-10);return`${/rel[oó]gio|\bhoras?\b|ponteiro/i.test(txt)?'':'\nNão coloque relógio nem hora marcada na história.'}${us.length?'\nHistórias já feitas, siga outro caminho: '+us.join('; ')+'.':''}`};
-async function criaIA(txt){const S=lePedido(txt),us=CONV.slice(0,8).map(c=>c.t).join('; '),n=Math.round(S.min*31);const r=await gemini(sisIA(),`Pedido da pessoa:\n"""${txt}"""\n${REFS.length?'\nA pessoa anexou imagens que já têm visual pronto no programa; use estes papéis na história: '+REFS.map(r=>PAPREF[r.papel]+': '+(r.nome||r.txt)+(r.papel==="vilao"?' (nome interno V)':r.papel==="heroi"?' (é o HERÓI)':r.papel==="objeto"?' (para mostrar: H mostrarobj img:'+r.id+')':'')).join('; ')+'.\n':''}\nTamanho: cerca de ${n} frases (vídeo de ${nomeMin(S.min)}).${S.min>1?` Não feche a história antes: a virada final só pode vir nas últimas ${Math.min(16,Math.round(n*.2))} frases. No meio, crie episódios ligados por causa e consequência, cada um com um problema novo.`:''}\n${S.cid?'O narrador é o herói e fala em primeira pessoa. A primeira frase apresenta a regra do lugar.':'Escolha a pessoa do narrador que combinar com o pedido.'}${us?`\nNão repita ideias destes vídeos anteriores: ${us}`:''}${semCliche(txt)}`);const fz=await Promise.race([fiscalIA(txt,r,p=>gemini(sisIA(),p)),new Promise(ok=>setTimeout(()=>ok({r,l:null}),100000))]);const o=leIA(fz.r);if(o.tit){PREF.usIA=[...(PREF.usIA||[]).filter(x=>x.length<60),o.tit.slice(0,50)].slice(-10);salvaPref()}o.conf=fz.l;o.cor=fz.cor;return poeIA(o,S,'Criei')}
+Exemplo só do formato (não copie o assunto). Pedido: "uma menina que quer consertar a bicicleta do pai":
+A bicicleta do pai estava parada desde o inverno. | @garagem; +bicicleta; H andar; !distante aproxima
+Nina queria ouvir aquela corrente girar de novo. | +bicicleta; H procurar ~corrente; :H determinado; !close H
+Não mexe aí, falou o pai. | Pai negar ~mexe; :Pai triste; H assustar ~falou; !grupo`;
+function leIA(r){const x=r.replace(/```\w*/g,''),pg=k=>(x.match(new RegExp('^\\s*\\**'+k+'\\**\\s*:\\s*(.+)$','im'))||[])[1]?.replace(/\*\*/g,'').trim(),el={},h=pg('HER[ÓO]I')||'';for(const m of x.matchAll(/^\s*\**ELENCO\**\s*:\s*(.+?)\s*=\s*(.+)$/gim))el[m[1].trim()]=m[2].trim();const corpo=x.split(/^\s*-{3,}\s*$/m).pop().split('\n').filter(l=>l.trim()&&!/^\s*\**(T[IÍ]TULO|HER[ÓO]I|ELENCO|PLANTADO|PEDIDO)\b/i.test(l)&&(/\|/.test(l)||/[.!?…]\s*$/.test(l))).join('\n');if(frasesN(corpo).length<3)throw Error('A IA respondeu em um formato que não consegui ler.');const[n,d]=h.split('=').map(z=>z?.trim());return{tx:corpo,tit:pg('T[IÍ]TULO'),pl:pg('PLANTADO'),el,H:n&&n!=='H'?n.slice(0,18):null,hd:d||''}}
+// o mesmo pedido, para copiar e colar em qualquer chat de IA
+pedidoIAN=(id,min)=>sisIA()+'\n\n'+promptIA(id,{...lePedido(id||'uma história'),min});
+function poeIA(o,S,ini){criaNarrado(o.tx,{min:1,estilo:S.est||undefined,titulo:o.tit||'História',elenco:o.el,heroi:o.H||undefined,modeloH:/menina|mulher|garota|\ba\b/.test(sa(o.hd))?'Menina':'Menino',descH:o.hd,formato:S.vert===false?'16:9':'9:16'});P.alvoMin=S.min;P.pedidoIA=S.txt;refsDepois(S);mudou();const r=respN(`${ini} **${P.titulo}**.`,[...(o.pl?['**O que volta na história:** '+o.pl.replace(/\.$/,'')+'.']:[]),...(o.conf?[textoConf(o.conf)]:[]),...(o.cor?['A primeira versão fugiu do pedido, então a IA reescreveu.'+(o.conf?'':' Não consegui conferir a versão nova.')]:[]),`Duração: ${fmtD(durTotal(P))}. História escrita pela IA${o.fora?' que você usou':''}.`]);r.s=[...r.s.filter(x=>x.f==='voznarr'),'Deixe o final mais surpreendente','Deixe mais emocionante',...r.s.filter(x=>x.f!=='voznarr')];return r}
+const semCliche=txt=>{return`${/rel[oó]gio|\bhoras?\b|ponteiro/i.test(txt)?'':'\nNão coloque relógio nem hora marcada na história.'}`};
+const promptIA=(txt,S)=>{const n=Math.round(S.min*31);return`Pedido da pessoa, que é a história a contar:\n"""${txt}"""\n${REFS.length?'\nA pessoa anexou imagens que já têm visual pronto no programa; use estes papéis na história: '+REFS.map(r=>PAPREF[r.papel]+': '+(r.nome||r.txt)+(r.papel==="vilao"?' (nome interno V)':r.papel==="heroi"?' (é o HERÓI)':r.papel==="objeto"?' (para mostrar: H mostrarobj img:'+r.id+')':'')).join('; ')+'.\n':''}\nTamanho: cerca de ${n} frases (vídeo de ${nomeMin(S.min)}).${S.min>1?` Não feche a história antes: a virada final só pode vir nas últimas ${Math.min(16,Math.round(n*.2))} frases. No meio, crie episódios ligados por causa e consequência, cada um com um problema novo.`:''}\n${S.cid?'O narrador é o herói e fala em primeira pessoa. A primeira frase apresenta a regra do lugar.':'Escolha a pessoa do narrador que combinar com o pedido.'}${semCliche(txt)}\n\nAntes do TÍTULO, escreva uma linha "PEDIDO: " dizendo em uma frase quem faz o quê, onde e como termina, com os elementos do pedido. Depois conte essa história.`};
+async function criaIA(txt){const S=lePedido(txt),r=await gemini(sisIA(),promptIA(txt,S));const fz=await Promise.race([fiscalIA(txt,r,p=>gemini(sisIA(),p)),new Promise(ok=>setTimeout(()=>ok({r,l:null}),100000))]);const o=leIA(fz.r);if(o.tit){PREF.usIA=[...(PREF.usIA||[]).filter(x=>x.length<60),o.tit.slice(0,50)].slice(-10);salvaPref()}o.conf=fz.l;o.cor=fz.cor;return poeIA(o,S,'Criei')}
 async function mudaIA(txt){const r=await gemini(sisIA(),`Este é o roteiro atual, chamado "${P.titulo}":\n${P.personagens.slice(0,10).map(p=>`ELENCO: ${p.nome===P.ctxN.H?'H ('+p.nome+')':p.nome} = ${p.bicho||p.especie}`).join('\n')}\n---\n${textoHist}\n\nA pessoa pediu esta mudança:\n"""${txt}"""\n\nReescreva o roteiro inteiro com a mudança, mantendo o que já funciona. HERÓI continua ${P.ctxN.H}.`);return poeIA(leIA(r),{txt,min:P.alvoMin||1,vert:P.formato==='9:16'},'Reescrevi')}
 async function segueIA(txt,o={}){const n=Math.round(lim((faltaT()||45)/60,.5,2)*31),r=await gemini(sisIA(),`Roteiro até agora, chamado "${P.titulo}":\n${textoHist}\n\nEscreva a próxima parte, com cerca de ${n} frases, continuando exatamente de onde parou (mesmo lugar, mesmos personagens, mesmos objetos). ${txt?`A pessoa quer que aconteça: """${txt}"""`:'Escolha o melhor caminho.'} ${o.fim||!faltaT()&&/fim|encerr|final/.test(sa(txt))?'Encerre a história.':'Termine com um gancho, sem encerrar.'} A nova parte nasce de uma consequência do que já aconteceu.`),q=leIA(r);return continuarN('',{x:q.tx,el:q.el})}
 // painel
@@ -5847,24 +6220,26 @@ const PALITO={nome:'Palito',corpo:'palito',especie:'humano',pele:'#fff7ee',cor:'
 function animaAv(){const t=performance.now()/1000,l=document.querySelectorAll('#conversa canvas.av'),u=l[l.length-1];if(chatM()&&u&&u.isConnected&&!tocando&&!matchMedia('(prefers-reduced-motion:reduce)').matches)mini(u,PALITO,.41,pensando?t:t%4,pensando?'pensar':u._ac,'feliz')}
 setInterval(animaAv,70);
 const negrito=t=>t.split(/(\*\*[^*]+\*\*)/).map(x=>x.startsWith('**')?h('b',{},x.slice(2,-2)):x);
-const SUG=['Nesta cidade, todo mundo ganha um poder','Nesta cidade, um monstro faz um desafio na praça','Uma história de terror com a Maria no cemitério','Um dragão gigante ataca o castelo e um ninja luta com ele','Uma comédia no escritório com um pinguim','Uma história fofa sobre um panda e um pássaro','Um duelo de heróis de 2 minutos','Um vídeo vertical de aventura na praia'];
+const SUG=['Dois amigos constroem um foguete no quintal','Uma menina que tem medo do escuro','Um ninja enfrenta um dragão gigante no castelo','Um lobo que vira amigo das ovelhas','Nesta cidade, ninguém pode sair à noite','Uma avó que ensina a neta a cozinhar','Um astronauta preso na lua','Nesta cidade, todo mundo ganha um poder'];
 function cartao(m){const v=m.v,b=(r,f,p)=>h('button',{class:p?'p':'',onclick:f},r),foto=m.foto&&h('button',{class:'ft','aria-label':'Tocar o vídeo',onclick:()=>{if(m.atual)irPara(0);tocar()}},h('img',{src:m.foto,alt:''}),h('span',{},'▶'));return h('div',{class:'cartv'},foto,h('div',{class:'cx'},h('b',{},v.t),h('span',{},(v.p?`Vídeo todo até a parte ${v.p}: `:'')+`${v.c} cena${v.c>1?'s':''} · ${fmtD(v.d)} · ${v.f}`),h('div',{class:'r rw'},m.atual?[v.p&&b(`▶ Parte ${v.p}`,()=>{parar();irPara(limP(Math.min(v.p,totPartes())).t0);tocar()},1),b(v.p?'▶ Vídeo todo':'▶ Assistir',()=>{parar();irPara(0);tocar()},!v.p),b(v.p?'Exportar':'Exportar MP4',()=>dlgExp())]:m.snap&&b('Voltar a esta versão',()=>{try{faz(()=>{P=JSON.parse(m.snap);T=0;sel=null;formato()});diz('Voltei para essa versão.',{v:1})}catch(e){falha(e)}}))))}
 function chat(){const E=$('#conversa');if(!E)return;lateral();const vazio=!MSGS.length;document.body.classList.toggle('vazio',vazio);const vs=MSGS.filter(m=>m.v);MSGS.forEach(m=>m.atual=m===vs[vs.length-1]);
  if(vazio)poe_(E,h('div',{class:'bem'},(()=>{const c=h('canvas',{css:'width:150px;height:170px','aria-hidden':'true'});let t0=performance.now();const f=()=>{if(!c.isConnected)return;mini(c,PALITO,1.32,(performance.now()-t0)/1000,'acenar','feliz');requestAnimationFrame(f)};requestAnimationFrame(f);return c})(),h('h1',{},'Que vídeo vamos fazer?'),h('p',{},'Conte sua ideia do seu jeito. Eu crio os personagens, o cenário e a animação.'),h('div',{class:'sug'},SUG.slice(0,4).map(s=>h('button',{onclick:()=>envia(s)},s))),h('button',{class:'lk',onclick:dlgInicio},'Ou comece de um vídeo pronto')));
  else poe_(E,MSGS.map(m=>m.d==='eu'?h('div',{class:'eu'},h('div',{},m.t)):h('div',{class:'ele'},avatar(m.ac),h('div',{class:'bl'},m.t.split('\n').map(l=>h('p',{},negrito(l))),m.v&&cartao(m),m===MSGS[MSGS.length-1]&&m.s?.length&&h('div',{class:'chp'},m.s.map(s=>h('button',{onclick:()=>typeof s==='string'?envia(s):s.x?escolheParte(s):s.e?chipEnredo(s):acoesChip[s.f]?.()},typeof s==='string'?s:s.r)))))),pensando&&h('div',{class:'ele'},avatar('pensar'),h('div',{class:'bl pt'},h('p',{},'Criando'),h('i'),h('i'),h('i'))));
  {const q=$('#pedido');if(q)q.placeholder=ESP()&&!vazio?'Escreva o que acontece agora…':vazio?'Descreva o seu vídeo…':'Descreva o vídeo ou peça uma mudança…'}desceChat()}
 const desceChat=()=>{const E=$('#conversa');if(E)requestAnimationFrame(()=>E.scrollTop=E.scrollHeight)};
-const acoesChip={ligaia:()=>abreIA(),voznarr:()=>gerarVozes(evNarr().filter(e=>!e.audio)),narracao:()=>dlgNarr(),outranarr:()=>envia('Outra história de Nesta cidade'),parte:()=>abreParte(),iacont:()=>dlgIA('',true),vozes:()=>gerarVozes(P.cenas.flatMap(c=>c.eventos.filter(e=>e.acao==='falar'&&e.texto&&!e.audio))),exportar:()=>dlgExp(),personagens:()=>{trocaModo('simples');aba='pers';tudo()},editor:()=>{trocaModo('simples');aba='historia';tudo()},ia:()=>{dlgIA(ultMsg())},dicas:()=>dlgRevisa()};
+const acoesChip={ianarr:()=>dlgIAN(ultMsg()),denovo:()=>envia(ultMsg(),{re:1}),semia:()=>envia(ultMsg(),{re:1,semIA:1}),forca:()=>envia(ultMsg(),{re:1,semIA:1,forca:1}),ligaia:()=>abreIA(),voznarr:()=>gerarVozes(evNarr().filter(e=>!e.audio)),narracao:()=>dlgNarr(),outranarr:()=>envia('Outra história de Nesta cidade'),parte:()=>abreParte(),iacont:()=>dlgIA('',true),vozes:()=>gerarVozes(P.cenas.flatMap(c=>c.eventos.filter(e=>e.acao==='falar'&&e.texto&&!e.audio))),exportar:()=>dlgExp(),personagens:()=>{trocaModo('simples');aba='pers';tudo()},editor:()=>{trocaModo('simples');aba='historia';tudo()},ia:()=>{dlgIA(ultMsg())},dicas:()=>dlgRevisa()};
 const ultMsg=()=>[...MSGS].reverse().find(m=>m.d==='eu')?.t||'';
 function resumoV(){return{t:P.titulo,c:P.cenas.length,d:Math.round(durTotal(P)),f:(P.formato==='9:16'?'vertical':'horizontal')+(P.d3?' · 3D':'')}}
 function fotoV(np){try{const a0=np?limP(np).a:0,i=P.cenas.findIndex((c,k)=>k>=a0&&c.eventos.some(e=>e.acao==='falar'&&!especial(e.quem))),c=fotoCena(P.cenas[Math.max(a0,i)]);return c.toDataURL('image/jpeg',.8)}catch{return null}}
 function diz(t,o={}){const m={d:'ele',t,ac:o.ac||'parado',s:o.s,esp:o.esp,parte:o.parte};if(o.v){const np=o.parte;MSGS.filter(x=>x.snap).slice(0,P.cenas.length>60?-2:-8).forEach(x=>delete x.snap);m.v=resumoV();if(np)m.v.p=np;m.foto=fotoV(o.parte);m.snap=JSON.stringify(P)}MSGS.push(m);chat();clearTimeout(diz.t);diz.t=setTimeout(()=>salvaConv().catch(e=>console.warn(e)),500);return m}
-async function chipEnredo(s){if(pensando)return;parar();MSGS.push({d:'eu',t:s.r});pensando=true;chat();await new Promise(r=>setTimeout(r,300));let r;try{r=iaOk()&&P.pedidoIA&&!P.spec?await mudaIA(s.r):refazCom(s.e)}catch(e){console.error(e);r={t:'Não consegui mudar: '+e.message,ac:'ombros'}}pensando=false;diz(r.t,r);if(r.depois)setTimeout(r.depois,350)}
+async function chipEnredo(s){if(pensando)return;parar();MSGS.push({d:'eu',t:s.r});pensando=true;chat();await new Promise(r=>setTimeout(r,300));let r;try{r=iaOk()&&P.pedidoIA&&!P.spec?await mudaIA(s.r):refazCom(s.e)}catch(e){console.error(e);r={t:'Não consegui mudar: '+e.message,ac:'ombros'}}NOCHAT=FORCA=false;pensando=false;diz(r.t,r);if(r.depois)setTimeout(r.depois,350)}
 // quando a IA está ligada, ela cuida de criar, continuar e reescrever; comandos simples seguem locais
+// pedido de história nova, mesmo com um vídeo já aberto
+function novaIdeia(t){return RCRIA.test(t)||NUCID.test(t)||t.length>14&&/^(um|uma|dois|duas|tres|quatro|era uma vez|historia (de|sobre)|sobre)\b/.test(t)&&t.split(' ').length>3||t.length>22&&t.split(' ').length>4&&/^(o|a|os|as|eu|meu|minha|quando|no dia|depois)\b/.test(t)&&!quais(t).length&&!/\b(cena|cor|cabelo|roupa|musica|legenda|voz|camera|cenario|fundo|video|titulo|maior|menor)\b/.test(t)}
 function rotaIA(txt,novo){if(!iaOk())return null;const t=sa(txt).replace(/\s+/g,' ').trim(),tem=!novo&&MSGS.some(m=>m.v),cmd=/^(deix\w* (em|vertical|horizontal|a |o )|tro[cq]\w* (o cenario|a musica|a cor)|colo[cq]\w* (musica|legenda|oculos|chapeu|um[a]? )|tir[ae]|remov|apag|export|baix|ger[ae]\w* (a |as )?voz|estilo|cena \d|cabelo|musica|legenda|titulo|desfa|volta|ajuda|oi\b|ola\b|obrigad|valeu)/.test(t);if(/\|/.test(txt)||txt.includes('{')||/^video narrado:/.test(t)||/(^|\n)\s*(cena|narrador)\s*[:\d]/i.test(txt)||NUCID.test(t)&&frasesN(txt).length>=4)return null;
  if(tem&&P.narrado&&!RCRIA.test(t)&&!NUCID.test(t)){if(/^continu|^proxima parte|^e depois/.test(t)&&t.length>22||ESP()&&!cmd&&t.length>9)return()=>segueIA(txt);if(/\b(final|historia|roteiro|engracad\w*|surpreend\w*|assustador\w*|emocionante|triste|vilao|objeto|reescrev\w*|criativ\w*|enredo|reviravolta|personagem|mais (curt|long|detalh)\w*)\b/.test(t)&&!cmd)return()=>mudaIA(txt)}
- if(cmd||t.length<12||tem&&!RCRIA.test(t)&&!NUCID.test(t)&&!/^(um|uma)\b.{24,}/.test(t))return null;return()=>criaIA(txt)}
-async function envia(t){t=String(t||'').trim();if(!t||pensando)return;parar();if(!cid)cid=uid();const pr=!MSGS.length;pedePersist();MSGS.push({d:'eu',t});pensando=true;const c=$('#pedido');if(c){c.value='';c.style.height=''}chat();await new Promise(r=>setTimeout(r,520));let r;const ria=rotaIA(t,pr);if(ria)try{r=await ria()}catch(e){console.warn(e);aviso(e.message+' Criei sem a IA desta vez.',8000)}if(!r)try{r=entende(t,pr)}catch(e){console.error(e);r={t:'Não consegui montar isso: '+(e.message||'algo deu errado')+'\nTente escrever de outro jeito.',ac:'ombros'}}pensando=false;diz(r.t,r);if(r.toca)setTimeout(()=>{if(!tocando&&chatM())tocar()},300);if(r.depois)setTimeout(r.depois,350)}
+ if(tem?cmd||!novaIdeia(t):t.length<6||/^(oi|ola|ajuda|help|obrigad\w*|valeu|e ai|bom dia|boa tarde|boa noite|opa|hey|o que voce (faz|sabe))\b.{0,12}$/.test(t))return null;return()=>criaIA(txt)}
+async function envia(t,o={}){t=String(t||'').trim();if(!t||pensando)return;parar();if(!cid)cid=uid();const pr=!MSGS.length;pedePersist();if(!o.re)MSGS.push({d:'eu',t});pensando=true;const c=$('#pedido');if(c){c.value='';c.style.height=''}chat();await new Promise(r=>setTimeout(r,520));let r;const pv=o.re?!MSGS.some(m=>m.v):pr,ria=o.semIA?null:rotaIA(t,pv);if(ria)try{r=await ria()}catch(e){console.warn(e);r={t:'**A IA não escreveu a história.** '+e.message+'\nNão criei outra no lugar, para não sair do seu pedido.',ac:'ombros',s:[{r:'Tentar de novo',f:'denovo'},{r:'Copiar pedido para outra IA',f:'ianarr'},{r:'Criar sem a IA',f:'semia'}]}}NOCHAT=true;FORCA=!!o.forca;if(!r)try{r=entende(t,pv||!ESP()&&!/^historia\b/.test(sa(t))&&!/\|/.test(t)&&novaIdeia(sa(t).replace(/\s+/g,' ')))}catch(e){if(e.naoCabe)r=naoSei(t);else console.error(e);r=r||{t:'Não consegui montar isso: '+(e.message||'algo deu errado')+'\nTente escrever de outro jeito.',ac:'ombros'}}pensando=false;diz(r.t,r);if(r.toca)setTimeout(()=>{if(!tocando&&chatM())tocar()},300);if(r.depois)setTimeout(r.depois,350)}
 
 // ----- entendimento do pedido -----
 const lista=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' e '+l[l.length-1];
@@ -5916,7 +6291,7 @@ function entende(txt,novo){txt=separa(txt);if(!novo&&MSGS.some(m=>m.v)&&/\bconti
  if(lt){const nm=P.personagens.map(p=>p.nome),mesmos=tem&&(quais(t).length>0||lt.j.personagens.some(p=>nm.includes(p.nome)));const lg=lugarDe(sa(txt));if(!/(^|\n)\s*cena/i.test(txt)&&lg.base&&!lt.j.cenas[0].cenario.base)lt.j.cenas[0].cenario=lg;
   if(mesmos&&!/(^|\n)\s*t[ií]tulo/i.test(txt)){const n=P.cenas.length;const{j,av}=lerTexto(txt,nm);j.personagens=j.personagens.filter(p=>!nm.includes(p.nome));if(!j.cenas[0].cenario.base)j.cenas[0].cenario=clonaOrigem();aplica(j,av,true);$('#av').style.display='none';textoHist+='\n\n'+txt;return{t:prontoMsg('Acrescentei essa parte ao fim do vídeo.',av.slice(0,4)),v:1,s:['Desfazer',...SUG2()],depois:()=>irPara(t0c(n)+.1)}}
   const curto=!/(^|\n)\s*t[ií]tulo/i.test(txt),tit=curto?tituloDe(lt.j):null;aplica({...lt.j,titulo:tit||lt.j.titulo,musica:'nenhuma',formato:/vertical|shorts|tiktok|reels/.test(t)?'9:16':'16:9'},lt.av,false,false);textoHist=txt;ultPedido=null;$('#av').style.display='none';return{t:prontoMsg(`Pronto! Animei a sua história: **${P.titulo}**.`,avisosR.slice(0,4)),v:1,toca:1,ac:'comemorar',s:SUG2()}}
- const op=criaDe(txt);if(!RCRIA.test(t)&&!op.seres.length&&!op.heroi&&!op.tema&&!GPAL.some(x=>x[1].test(t)))return{t:'Não entendi esse pedido.\nMe diga o tipo de história, quem aparece ou onde acontece. Para uma ideia bem livre, a **IA grátis** escreve o roteiro e você cola aqui.',ac:'ombros',s:[...SUG.slice(0,2),{r:'Criar com IA grátis',f:'ia'}]};
+ const op=criaDe(txt);if(!RCRIA.test(t)&&!op.seres.length&&!op.heroi&&!op.tema&&!GPAL.some(x=>x[1].test(t)))return{t:'Não entendi esse pedido.\nMe diga o tipo de história, quem aparece ou onde acontece. Para uma ideia bem livre, a **IA grátis** escreve o roteiro e você cola aqui.',ac:'ombros',s:[...SUG.slice(0,2),{r:'Copiar pedido para uma IA',f:'ianarr'}]};
  if(PREF.fmt!=='falas'&&!/personagens fal|com falas|dialog/.test(t)){const S=lePedido(txt),p=criaEnredo(S);return respEnredo(S,p)}
  ultPedido=op;const a=plantaFalas(historiaDe({...op}),{...op,livre:txt}),av=aplicaTexto(a.texto,a.titulo,a.musica,op),ex=[];if(op.livre)ex.push(`Ainda não sei escrever sobre "${op.livre}" sozinho, então fiz uma história de ${op.g.toLowerCase()}. Para esse tema exato, use a IA grátis.`);return{t:prontoMsg(`Criei **${a.titulo}**, ${({Terror:'um terror com humor','Comédia':'uma comédia','Heróis':'uma batalha de heróis',Fofura:'uma história fofa',Aventura:'uma aventura'})[op.g]}.`,ex),v:1,toca:1,ac:'comemorar',s:op.livre?[{r:'Criar com IA grátis',f:'ia'},...SUG2()]:SUG2()}}
 const clonaOrigem=()=>{const c=P.cenas[P.cenas.length-1];return c.origem?.base||c.origem?.ceu?{...c.origem,extras:undefined}:{base:'praca'}};
